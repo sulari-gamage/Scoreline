@@ -2,7 +2,6 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Feather from 'react-native-vector-icons/Feather';
-import { UserHeaderActions } from '../features/auth/components/UserHeaderActions';
 import { DetailsScreen } from '../features/teams/screens/DetailsScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
@@ -16,11 +15,6 @@ import type {
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const FavouritesStack = createNativeStackNavigator<FavouritesStackParamList>();
-
-/** Defined once at module level so React does not recreate these components on each render. */
-function renderUserHeaderActions() {
-  return <UserHeaderActions />;
-}
 
 interface TabIconProps {
   color: string;
@@ -47,7 +41,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen
         name="Home"
         component={HomeScreen}
-        options={{ title: 'Scoreline', headerRight: renderUserHeaderActions }}
+        options={{ headerShown: false }}
       />
       <HomeStack.Screen name="Details" options={{ title: 'Team details' }}>
         {({ route }) => <DetailsScreen teamId={route.params.teamId} />}
