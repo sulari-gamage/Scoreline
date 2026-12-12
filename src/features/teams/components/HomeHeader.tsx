@@ -2,13 +2,13 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useConfirmSignOut } from '../../auth/hooks/useConfirmSignOut';
-import { selectCurrentUser } from '../../auth/selectors';
+import { selectDisplayUser } from '../../profile/selectors';
 import { useAppSelector } from '../../../store/hooks';
 import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
 
 /** Top of the Home screen: app name, welcome message, user name and sign-out. */
 export function HomeHeader() {
-  const user = useAppSelector(selectCurrentUser);
+  const user = useAppSelector(selectDisplayUser);
   const confirmSignOut = useConfirmSignOut();
 
   return (

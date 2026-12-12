@@ -1,19 +1,25 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { useAppSelector } from '../../../store/hooks';
 import { colors, radius } from '../../../theme';
+import { selectShowTeamBadges } from '../../settings/selectors';
 
 interface TeamBadgeProps {
   uri?: string;
   size?: number;
 }
 
-/** Team crest. Shows an icon when there is no image or it fails to load. */
+/**
+ * Team crest. Shows a neutral icon when crests are turned off in settings,
+ * when there is no image, or when the image fails to load.
+ */
 export function TeamBadge({ uri, size = 56 }: TeamBadgeProps) {
   const [failed, setFailed] = useState(false);
+  const showBadges = useAppSelector(selectShowTeamBadges);
   const dimensions = { width: size, height: size, borderRadius: radius.md };
 
-  if (!uri || failed) {
+  if (!showBadges || !uri || failed) {
     return (
       <View style={[styles.placeholder, dimensions]}>
         <Feather name="shield" size={size * 0.45} color={colors.textMuted} />

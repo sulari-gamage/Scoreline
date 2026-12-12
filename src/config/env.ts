@@ -14,3 +14,6 @@ export const SPORTS_API_BASE_URL = 'https://www.thesportsdb.com/api/v1/json/123'
 
 /** League shown on the Home screen. */
 export const DEFAULT_LEAGUE = 'English Premier League';
+
+/** Shown on the Profile screen. Keep in step with package.json. */
+export const APP_VERSION = '0.0.1';

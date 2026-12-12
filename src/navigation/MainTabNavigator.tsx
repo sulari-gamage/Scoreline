@@ -5,16 +5,21 @@ import Feather from 'react-native-vector-icons/Feather';
 import { DetailsScreen } from '../features/teams/screens/DetailsScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
+import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
+import { SettingsScreen } from '../features/settings/screens/SettingsScreen';
 import { colors, minTouchTarget } from '../theme';
 import type {
   FavouritesStackParamList,
   HomeStackParamList,
   MainTabParamList,
+  ProfileStackParamList,
 } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const FavouritesStack = createNativeStackNavigator<FavouritesStackParamList>();
+const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 
 interface TabIconProps {
   color: string;
@@ -27,6 +32,10 @@ function HomeTabIcon({ color, size }: TabIconProps) {
 
 function FavouritesTabIcon({ color, size }: TabIconProps) {
   return <Feather name="heart" color={color} size={size} />;
+}
+
+function ProfileTabIcon({ color, size }: TabIconProps) {
+  return <Feather name="user" color={color} size={size} />;
 }
 
 const stackScreenOptions = {
@@ -61,7 +70,17 @@ function FavouritesStackNavigator() {
   );
 }
 
-/** Signed-in area: bottom tabs for Home and Favourites, each with its own stack. */
+function ProfileStackNavigator() {
+  return (
+    <ProfileStack.Navigator screenOptions={stackScreenOptions}>
+      <ProfileStack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+      <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit profile' }} />
+      <ProfileStack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
+    </ProfileStack.Navigator>
+  );
+}
+
+/** Signed-in area: bottom tabs for Home, Favourites and Profile, each with its own stack. */
 export function MainTabNavigator() {
   return (
     <Tab.Navigator
@@ -87,6 +106,14 @@ export function MainTabNavigator() {
         options={{
           title: 'Favourites',
           tabBarIcon: FavouritesTabIcon,
+        }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileStackNavigator}
+        options={{
+          title: 'Profile',
+          tabBarIcon: ProfileTabIcon,
         }}
       />
     </Tab.Navigator>

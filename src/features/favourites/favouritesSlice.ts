@@ -62,9 +62,17 @@ const favouritesSlice = createSlice({
         }
       }
     },
+
+    /** Removes every note and photo but keeps the saved teams. */
+    notesCleared(state) {
+      for (const entry of Object.values(state.items)) {
+        delete entry.note;
+        delete entry.photoUri;
+      }
+    },
   },
 });
 
 export const favouritesReducer = favouritesSlice.reducer;
-export const { favouriteAdded, favouriteRemoved, favouriteDetailsUpdated } =
+export const { favouriteAdded, favouriteRemoved, favouriteDetailsUpdated, notesCleared } =
   favouritesSlice.actions;

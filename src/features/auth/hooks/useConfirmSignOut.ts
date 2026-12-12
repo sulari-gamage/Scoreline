@@ -1,16 +1,24 @@
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
-import { useAppDispatch } from '../../../store/hooks';
+import { selectConfirmSignOut } from '../../settings/selectors';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { signOut } from '../authThunks';
 
 /**
- * Returns a function that asks the user to confirm, then signs out.
- * Shared so every sign-out button shows the same confirmation.
+ * Returns a function that signs the user out. When the "confirm before
+ * signing out" setting is on, it asks first. Shared so every sign-out
+ * button behaves the same way.
  */
 export function useConfirmSignOut() {
   const dispatch = useAppDispatch();
+  const shouldConfirm = useAppSelector(selectConfirmSignOut);
 
   return useCallback(() => {
+    if (!shouldConfirm) {
+      dispatch(signOut());
+      return;
+    }
+
     Alert.alert('Sign out?', 'You will need to sign in again to see your teams.', [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -22,5 +30,5 @@ export function useConfirmSignOut() {
         },
       },
     ]);
-  }, [dispatch]);
+  }, [dispatch, shouldConfirm]);
 }

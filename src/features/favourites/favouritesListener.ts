@@ -1,13 +1,18 @@
 import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit';
 import type { RootState } from '../../store';
 import { saveFavourites } from '../../services/storage/favouritesStorage';
-import { favouriteAdded, favouriteDetailsUpdated, favouriteRemoved } from './favouritesSlice';
+import {
+  favouriteAdded,
+  favouriteDetailsUpdated,
+  favouriteRemoved,
+  notesCleared,
+} from './favouritesSlice';
 
 /** Saves favourites to MMKV after every change. */
 export const favouritesListener = createListenerMiddleware();
 
 favouritesListener.startListening({
-  matcher: isAnyOf(favouriteAdded, favouriteRemoved, favouriteDetailsUpdated),
+  matcher: isAnyOf(favouriteAdded, favouriteRemoved, favouriteDetailsUpdated, notesCleared),
   effect: (_action, listenerApi) => {
     const { favourites } = listenerApi.getState() as RootState;
     try {

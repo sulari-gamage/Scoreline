@@ -1,0 +1,34 @@
+import {
+  favouriteAdded,
+  favouriteDetailsUpdated,
+  favouritesReducer,
+  notesCleared,
+} from '../../src/features/favourites/favouritesSlice';
+import type { FavouritesState } from '../../src/features/favourites/types';
+
+const SAVED_AT = '2026-12-12T10:00:00.000Z';
+
+describe('notesCleared', () => {
+  it('removes every note and photo but keeps the saved teams', () => {
+    let state: FavouritesState = { items: {} };
+    state = favouritesReducer(
+      state,
+      favouriteAdded({ team: { id: '1', name: 'Arsenal', league: 'EPL' }, savedAt: SAVED_AT }),
+    );
+    state = favouritesReducer(
+      state,
+      favouriteAdded({ team: { id: '2', name: 'Chelsea', league: 'EPL' }, savedAt: SAVED_AT }),
+    );
+    state = favouritesReducer(
+      state,
+      favouriteDetailsUpdated({ teamId: '1', note: 'Note', photoUri: 'data:image/png;base64,AAAA' }),
+    );
+
+    const cleared = favouritesReducer(state, notesCleared());
+
+    expect(Object.keys(cleared.items).sort()).toEqual(['1', '2']);
+    expect(cleared.items['1'].note).toBeUndefined();
+    expect(cleared.items['1'].photoUri).toBeUndefined();
+    expect(cleared.items['2'].team.name).toBe('Chelsea');
+  });
+});

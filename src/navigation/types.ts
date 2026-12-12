@@ -20,10 +20,18 @@ export type FavouritesStackParamList = {
   Details: { teamId: string };
 };
 
+/** Profile tab stack: the profile, its edit page, and settings. */
+export type ProfileStackParamList = {
+  Profile: undefined;
+  EditProfile: undefined;
+  Settings: undefined;
+};
+
 /** Bottom tabs. Each tab hosts its own stack. */
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
   FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
+  ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<
@@ -38,6 +46,11 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> = NativeSta
 
 export type FavouritesStackScreenProps<T extends keyof FavouritesStackParamList> =
   NativeStackScreenProps<FavouritesStackParamList, T>;
+
+export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> = NativeStackScreenProps<
+  ProfileStackParamList,
+  T
+>;
 
 export type MainTabScreenProps<T extends keyof MainTabParamList> = BottomTabScreenProps<
   MainTabParamList,
