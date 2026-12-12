@@ -1,27 +1,44 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { Button, Screen } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { FlatList, StyleSheet } from 'react-native';
+import { EmptyState, Screen } from '../../../components/ui';
+import { spacing } from '../../../theme';
 import type { FavouritesStackScreenProps } from '../../../navigation/types';
+import { useAppSelector } from '../../../store/hooks';
+import { selectFavouriteList } from '../selectors';
+import type { FavouriteEntry } from '../types';
+import { FavouriteCard } from '../components/FavouriteCard';
 
-/** PLACEHOLDER for Step 3. Replaced by the real favourites list in Step 6. */
 export function FavouritesScreen({ navigation }: FavouritesStackScreenProps<'Favourites'>) {
+  const favourites = useAppSelector(selectFavouriteList);
+
   return (
-    <Screen>
-      <Text style={[typography.title, styles.title]}>Favourites (placeholder)</Text>
-      <Button
-        title="Open sample team"
-        onPress={() => navigation.navigate('Details', { teamId: 'sample-1' })}
+    <Screen padded={false}>
+      <FlatList<FavouriteEntry>
+        data={favourites}
+        keyExtractor={(entry) => entry.team.id}
+        contentContainerStyle={styles.list}
+        renderItem={({ item }) => (
+          <FavouriteCard
+            entry={item}
+            onPress={() => navigation.navigate('Details', { teamId: item.team.id })}
+          />
+        )}
+        ListEmptyComponent={
+          <EmptyState
+            icon="heart"
+            title="No favourites yet"
+            message="Open a team and tap “Add to favourites” to save it here."
+          />
+        }
       />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    color: colors.textPrimary,
-    marginTop: spacing.xl,
-    marginBottom: spacing.lg,
-    textAlign: 'center',
+  list: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    flexGrow: 1,
   },
 });

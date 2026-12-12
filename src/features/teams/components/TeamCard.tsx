@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { Card } from '../../../components/ui';
 import { colors, spacing, typography } from '../../../theme';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { Team } from '../types';
 import { TeamBadge } from './TeamBadge';
 
@@ -11,7 +12,7 @@ interface TeamCardProps {
   onPress: () => void;
 }
 
-/** A team in the Home list: crest, name and a short line of detail. */
+/** A team in the Home list: crest, name, a detail line and a favourite heart. */
 export const TeamCard = memo(function TeamCard({ team, onPress }: TeamCardProps) {
   const subtitle = team.stadium ?? team.country ?? 'Tap to see details';
 
@@ -33,6 +34,7 @@ export const TeamCard = memo(function TeamCard({ team, onPress }: TeamCardProps)
             {subtitle}
           </Text>
         </View>
+        <FavouriteButton team={team} />
         <Feather name="chevron-right" size={20} color={colors.textMuted} />
       </Card>
     </Pressable>
@@ -43,7 +45,7 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
     padding: spacing.md,
   },
   info: {

@@ -19,7 +19,14 @@ export const teamsApi = createApi({
       }),
       transformResponse: (response: unknown, _meta, league) => parseTeams(response, league),
     }),
+    getTeamById: builder.query<Team | null, string>({
+      query: (teamId) => ({
+        url: '/lookupteam.php',
+        params: { id: teamId },
+      }),
+      transformResponse: (response: unknown) => parseTeams(response)[0] ?? null,
+    }),
   }),
 });
 
-export const { useGetLeagueTeamsQuery } = teamsApi;
+export const { useGetLeagueTeamsQuery, useGetTeamByIdQuery } = teamsApi;

@@ -1,34 +1,98 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { Screen } from '../../../components/ui';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
+import { getErrorMessage } from '../../../services/api/errors';
 import { colors, spacing, typography } from '../../../theme';
+import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
+import { useGetTeamByIdQuery } from '../teamsApi';
+import { InfoRow } from '../components/InfoRow';
+import { TeamBadge } from '../components/TeamBadge';
 
 interface DetailsScreenProps {
   teamId: string;
 }
 
 /**
- * PLACEHOLDER for Step 3. Receives only the team ID.
- * Step 5 will load the team's data by this ID.
+ * Loads one team by ID. Only the ID is passed in, so the screen always shows
+ * the current data for that team.
  */
 export function DetailsScreen({ teamId }: DetailsScreenProps) {
+  const { data: team, isLoading, isError, error, refetch } = useGetTeamByIdQuery(teamId);
+
+  if (isLoading) {
+    return (
+      <Screen>
+        <LoadingState label="Loading team…" />
+      </Screen>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Screen>
+        <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />
+      </Screen>
+    );
+  }
+
+  if (!team) {
+    return (
+      <Screen>
+        <EmptyState
+          icon="alert-circle"
+          title="Team not found"
+          message="This team is no longer available."
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
-      <Text style={[typography.title, styles.title]}>Details (placeholder)</Text>
-      <Text style={[typography.body, styles.body]}>Team ID: {teamId}</Text>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Card style={styles.hero}>
+          <TeamBadge uri={team.badgeUrl} size={96} />
+          <Text style={[typography.title, styles.name]}>{team.name}</Text>
+          <Text style={[typography.caption, styles.league]}>{team.league}</Text>
+        </Card>
+
+        <Card style={styles.section}>
+          <InfoRow icon="map-pin" label="Stadium" value={team.stadium} />
+          <InfoRow icon="flag" label="Country" value={team.country} />
+          {team.description ? (
+            <Text style={[typography.body, styles.description]}>{team.description}</Text>
+          ) : null}
+        </Card>
+
+        <FavouriteToggle team={team} />
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
+  content: {
+    gap: spacing.lg,
+    paddingVertical: spacing.lg,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  name: {
     color: colors.textPrimary,
-    marginTop: spacing.xl,
-    marginBottom: spacing.sm,
     textAlign: 'center',
   },
-  body: {
+  league: {
     color: colors.textSecondary,
-    textAlign: 'center',
+  },
+  section: {
+    gap: spacing.lg,
+  },
+  description: {
+    color: colors.textSecondary,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.lg,
   },
 });
