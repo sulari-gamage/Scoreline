@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
-import { Button, Card, Screen, TextField } from '../../../components/ui';
+import { AppLogo, Button, Card, Screen, TextField } from '../../../components/ui';
 import { colors, spacing, typography } from '../../../theme';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackScreenProps } from '../../../navigation/types';
@@ -33,6 +33,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AppLogo size={120} />
         <Text style={[typography.title, styles.title]}>Welcome to Scoreline</Text>
         <Text style={[typography.body, styles.subtitle]}>
           Sign in to discover teams and save favourites.

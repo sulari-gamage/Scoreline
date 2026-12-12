@@ -3,8 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useConfirmSignOut } from '../../auth/hooks/useConfirmSignOut';
 import { selectDisplayUser } from '../../profile/selectors';
+import { AppLogo } from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
+import { colors, minTouchTarget, spacing, typography } from '../../../theme';
 
 /** Top of the Home screen: app name, welcome message, user name and sign-out. */
 export function HomeHeader() {
@@ -14,9 +15,7 @@ export function HomeHeader() {
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
-        <View style={styles.logo}>
-          <Feather name="activity" size={22} color={colors.onPrimary} />
-        </View>
+        <AppLogo size={minTouchTarget} />
         <View style={styles.textBlock}>
           <Text style={[typography.label, styles.appName]}>Scoreline</Text>
           <Text style={[typography.caption, styles.welcome]}>Welcome back,</Text>
@@ -51,14 +50,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     flexShrink: 1,
-  },
-  logo: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   textBlock: {
     flexShrink: 1,

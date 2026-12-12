@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import React from 'react';
 import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
-import { Button, Card, Screen, TextField } from '../../../components/ui';
+import { AppLogo, Button, Card, Screen, TextField } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { colors, spacing, typography } from '../../../theme';
 import type { AuthStackScreenProps } from '../../../navigation/types';
@@ -71,6 +71,7 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AppLogo size={80} />
         <Card style={styles.card}>
           {field('firstName', 'First name', { autoComplete: 'name', textContentType: 'givenName' })}
           {field('lastName', 'Last name', { autoComplete: 'family-name', textContentType: 'familyName' })}

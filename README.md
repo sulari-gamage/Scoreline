@@ -116,6 +116,8 @@ API addresses are in `src/config/env.ts`. The file contains no secrets.
 - Android is the tested platform. The iOS project has no camera or photo-library usage text in `Info.plist` yet, so the camera will not work on iOS until that is added.
 - The DummyJSON login is a demo service. New accounts cannot sign in.
 - Photos are stored inside the app, so they are lost if the app is uninstalled.
+- Change password is not available. The demo sign-in service does not store a new password, so a change would not take effect.
+- Edits to name and email are kept on this device only. They are not sent to the sign-in service, and they apply only to the account they were made on.
 
 ## AI usage
 

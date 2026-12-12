@@ -11,12 +11,15 @@ const settingsSlice = createSlice({
   reducers: {
     /** Changes only the settings included in the payload. */
     settingsUpdated(state, action: PayloadAction<Partial<SettingsState>>) {
-      const { showTeamBadges, confirmSignOut } = action.payload;
+      const { showTeamBadges, confirmSignOut, leagueId } = action.payload;
       if (showTeamBadges !== undefined) {
         state.showTeamBadges = showTeamBadges;
       }
       if (confirmSignOut !== undefined) {
         state.confirmSignOut = confirmSignOut;
+      }
+      if (leagueId !== undefined) {
+        state.leagueId = leagueId;
       }
     },
   },

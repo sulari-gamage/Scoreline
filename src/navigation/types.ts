@@ -1,6 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { LeagueId } from '../features/teams/leagues';
 
 /** Screens shown before sign-in. */
 export type AuthStackParamList = {
@@ -11,13 +12,16 @@ export type AuthStackParamList = {
 /** Home tab stack. Details receives only the team ID and loads its own data. */
 export type HomeStackParamList = {
   Home: undefined;
+  League: { leagueId: LeagueId };
   Details: { teamId: string };
+  Player: { playerId: string };
 };
 
-/** Favourites tab stack. Also opens Details by ID. */
+/** Favourites tab stack. Also opens Details and Player by ID. */
 export type FavouritesStackParamList = {
   Favourites: undefined;
   Details: { teamId: string };
+  Player: { playerId: string };
 };
 
 /** Profile tab stack: the profile, its edit page, and settings. */

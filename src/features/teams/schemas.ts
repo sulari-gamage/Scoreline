@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { cleanText } from '../../utils/text';
 import { isHttpsUrl } from '../../utils/url';
 import type { Team } from './types';
 
@@ -14,17 +15,15 @@ const rawTeamSchema = z.object({
   strStadium: z.string().nullish(),
   strDescriptionEN: z.string().nullish(),
   strBadge: z.string().nullish(),
+  // The year may arrive as a number or a string. Either is accepted, so a
+  // team is never dropped because of this field.
+  intFormedYear: z.union([z.string(), z.number()]).nullish(),
+  strManager: z.string().nullish(),
 });
 
 const envelopeSchema = z.object({
   teams: z.array(z.unknown()).nullish(),
 });
-
-/** Trims text and turns empty values into undefined. */
-function cleanText(value: string | null | undefined): string | undefined {
-  const trimmed = value?.replace(/\s+/g, ' ').trim() ?? '';
-  return trimmed.length > 0 ? trimmed : undefined;
-}
 
 function toTeam(raw: z.infer<typeof rawTeamSchema>, fallbackLeague: string): Team {
   return {
@@ -33,6 +32,10 @@ function toTeam(raw: z.infer<typeof rawTeamSchema>, fallbackLeague: string): Tea
     league: cleanText(raw.strLeague) ?? fallbackLeague,
     country: cleanText(raw.strCountry),
     stadium: cleanText(raw.strStadium),
+    founded: cleanText(
+      raw.intFormedYear === null || raw.intFormedYear === undefined ? undefined : String(raw.intFormedYear),
+    ),
+    manager: cleanText(raw.strManager),
     description: cleanText(raw.strDescriptionEN),
     // Only HTTPS images are used, so no insecure content is loaded.
     badgeUrl: isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined,

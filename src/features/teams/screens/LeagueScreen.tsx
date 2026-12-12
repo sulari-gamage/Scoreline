@@ -1,0 +1,205 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
+import type { HomeStackScreenProps } from '../../../navigation/types';
+import { getErrorMessage } from '../../../services/api/errors';
+import { colors, spacing, typography } from '../../../theme';
+import { FilterButtons } from '../components/FilterButtons';
+import { LeagueMatches } from '../components/LeagueMatches';
+import { TeamCard } from '../components/TeamCard';
+import { useLeagueDirectory } from '../hooks/useLeagueDirectory';
+import { getLeague } from '../leagues';
+import { useGetLeagueTeamsQuery } from '../teamsApi';
+import type { Team } from '../types';
+
+type LeagueSection = 'details' | 'teams';
+
+const SECTION_OPTIONS: readonly { id: LeagueSection; label: string }[] = [
+  { id: 'details', label: 'Details' },
+  { id: 'teams', label: 'Teams' },
+];
+
+const NO_DESCRIPTION = 'No description is available for this league yet.';
+
+interface FactRowProps {
+  label: string;
+  value: string;
+}
+
+/** One labelled fact, such as the sport or the season. */
+function FactRow({ label, value }: FactRowProps) {
+  return (
+    <View style={styles.factRow}>
+      <Text style={[typography.caption, styles.factLabel]}>{label}</Text>
+      <Text style={[typography.body, styles.factValue]}>{value}</Text>
+    </View>
+  );
+}
+
+/**
+ * League page. The Details button shows facts and the description. The Teams
+ * button lists the league's registered teams; tapping one opens team details.
+ * Back navigation comes from the stack header.
+ */
+export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League'>) {
+  const league = getLeague(route.params.leagueId);
+  const [section, setSection] = useState<LeagueSection>('details');
+
+  const directory = useLeagueDirectory();
+  const summary = directory.summaries.find((item) => item.league.id === league.id);
+
+  const teamsQuery = useGetLeagueTeamsQuery(league.apiName, { skip: section !== 'teams' });
+  const teams = useMemo(() => teamsQuery.data ?? [], [teamsQuery.data]);
+
+  // Show the league name in the header once the page knows it.
+  useEffect(() => {
+    navigation.setOptions({ title: league.name });
+  }, [navigation, league.name]);
+
+  if (directory.isLoading) {
+    return (
+      <Screen>
+        <LoadingState label="Loading league…" />
+      </Screen>
+    );
+  }
+
+  if (directory.isError || !summary) {
+    return (
+      <Screen>
+        <ErrorState
+          message={directory.isError ? getErrorMessage(directory.error) : 'This league could not be found.'}
+          onRetry={() => {
+            directory.refetch();
+          }}
+        />
+      </Screen>
+    );
+  }
+
+  const header = (
+    <View style={styles.header}>
+      <View style={styles.hero}>
+        <Text style={[typography.title, styles.name]}>{league.name}</Text>
+        <Text style={[typography.caption, styles.meta]}>
+          {summary.season ? `${summary.sportName} · Season ${summary.season}` : summary.sportName}
+        </Text>
+      </View>
+      <FilterButtons options={SECTION_OPTIONS} selected={section} onSelect={setSection} />
+      {section === 'teams' && !teamsQuery.isLoading && !teamsQuery.isError ? (
+        <Text style={[typography.caption, styles.meta]} accessibilityLiveRegion="polite">
+          {`${teams.length} registered teams`}
+        </Text>
+      ) : null}
+    </View>
+  );
+
+  if (section === 'details') {
+    return (
+      <Screen padded={false}>
+        <ScrollView contentContainerStyle={styles.content}>
+          {header}
+          <Card style={styles.factsCard}>
+            <FactRow label="Sport" value={summary.sportName} />
+            <FactRow label="Current season" value={summary.season ?? 'Not available'} />
+            <FactRow label="First event" value={summary.firstEvent ?? 'Not available'} />
+          </Card>
+          <Text style={[typography.heading, styles.sectionTitle]}>About</Text>
+          <Text style={[typography.body, styles.description]}>{summary.description ?? NO_DESCRIPTION}</Text>
+          <LeagueMatches leagueId={league.idLeague} />
+        </ScrollView>
+      </Screen>
+    );
+  }
+
+  const teamStatus = (() => {
+    if (teamsQuery.isLoading) {
+      return <LoadingState label={`Loading ${league.name} teams…`} />;
+    }
+    if (teamsQuery.isError) {
+      return (
+        <ErrorState
+          message={getErrorMessage(teamsQuery.error)}
+          onRetry={() => {
+            teamsQuery.refetch();
+          }}
+        />
+      );
+    }
+    return (
+      <EmptyState
+        icon="inbox"
+        title="No teams yet"
+        message={`No registered teams were found for the ${league.name}.`}
+      />
+    );
+  })();
+
+  return (
+    <Screen padded={false}>
+      <FlatList<Team>
+        data={teamsQuery.isLoading || teamsQuery.isError ? [] : teams}
+        keyExtractor={(team) => team.id}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={header}
+        renderItem={({ item }) => (
+          <TeamCard team={item} onPress={() => navigation.navigate('Details', { teamId: item.id })} />
+        )}
+        ListEmptyComponent={<View style={styles.emptyWrapper}>{teamStatus}</View>}
+        refreshControl={
+          <RefreshControl
+            refreshing={teamsQuery.isFetching}
+            onRefresh={() => {
+              teamsQuery.refetch();
+            }}
+            tintColor={colors.primary}
+          />
+        }
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    flexGrow: 1,
+  },
+  header: {
+    gap: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  hero: {
+    gap: spacing.xs,
+  },
+  name: {
+    color: colors.textPrimary,
+  },
+  meta: {
+    color: colors.textSecondary,
+  },
+  factsCard: {
+    gap: spacing.md,
+  },
+  factRow: {
+    gap: spacing.xs,
+  },
+  factLabel: {
+    color: colors.textSecondary,
+  },
+  factValue: {
+    color: colors.textPrimary,
+  },
+  sectionTitle: {
+    color: colors.textPrimary,
+    marginTop: spacing.sm,
+  },
+  description: {
+    color: colors.textSecondary,
+    lineHeight: 22,
+  },
+  emptyWrapper: {
+    paddingVertical: spacing.xl,
+  },
+});

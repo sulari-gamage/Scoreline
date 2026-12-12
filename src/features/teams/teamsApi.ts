@@ -1,7 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { REQUEST_TIMEOUT_MS, SPORTS_API_BASE_URL } from '../../config/env';
+import { parseLeagueDetails, type LeagueDetails } from './leagueSchemas';
+import { parseMatches } from './matchSchemas';
+import { parsePlayers, parseSinglePlayer } from './playerSchemas';
 import { parseTeams } from './schemas';
-import type { Team } from './types';
+import type { Match, Player, Team } from './types';
 
 /** Public sports data. Requests carry no credentials. */
 export const teamsApi = createApi({
@@ -26,7 +29,66 @@ export const teamsApi = createApi({
       }),
       transformResponse: (response: unknown) => parseTeams(response)[0] ?? null,
     }),
+    /** Next scheduled matches for a league. The free API key returns only a few. */
+    getLeagueUpcomingMatches: builder.query<Match[], string>({
+      query: (leagueId) => ({
+        url: '/eventsnextleague.php',
+        params: { id: leagueId },
+      }),
+      transformResponse: (response: unknown) => parseMatches(response),
+    }),
+    /** Most recent results for a league. The free API key returns only a few. */
+    getLeagueRecentMatches: builder.query<Match[], string>({
+      query: (leagueId) => ({
+        url: '/eventspastleague.php',
+        params: { id: leagueId },
+      }),
+      transformResponse: (response: unknown) => parseMatches(response),
+    }),
+    getPlayerById: builder.query<Player | null, string>({
+      query: (playerId) => ({
+        url: '/lookupplayer.php',
+        params: { id: playerId },
+      }),
+      transformResponse: (response: unknown) => parseSinglePlayer(response),
+    }),
+    getTeamPlayers: builder.query<Player[], string>({
+      query: (teamId) => ({
+        url: '/lookup_all_players.php',
+        params: { id: teamId },
+      }),
+      transformResponse: (response: unknown) => parsePlayers(response),
+    }),
+    /**
+     * Looks up several leagues by ID. Any failed request fails the whole query,
+     * so the screen never shows a partial list without saying so.
+     */
+    getLeagueDirectory: builder.query<LeagueDetails[], readonly string[]>({
+      async queryFn(leagueIds, _api, _extra, baseQuery) {
+        const responses = await Promise.all(
+          leagueIds.map((id) => baseQuery({ url: '/lookupleague.php', params: { id } })),
+        );
+        const failure = responses.find((response) => response.error);
+        if (failure?.error) {
+          return { error: failure.error };
+        }
+        return {
+          data: responses.flatMap((response) => {
+            const details = parseLeagueDetails(response.data);
+            return details ? [details] : [];
+          }),
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetLeagueTeamsQuery, useGetTeamByIdQuery } = teamsApi;
+export const {
+  useGetLeagueTeamsQuery,
+  useGetTeamByIdQuery,
+  useGetLeagueDirectoryQuery,
+  useGetTeamPlayersQuery,
+  useGetPlayerByIdQuery,
+  useGetLeagueUpcomingMatchesQuery,
+  useGetLeagueRecentMatchesQuery,
+} = teamsApi;

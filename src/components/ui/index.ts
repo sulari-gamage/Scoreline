@@ -1,3 +1,4 @@
+export { AppLogo } from './AppLogo';
 export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';

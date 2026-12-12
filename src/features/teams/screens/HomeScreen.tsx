@@ -1,106 +1,74 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { EmptyState, ErrorState, LoadingState, Screen, TextField } from '../../../components/ui';
-import { DEFAULT_LEAGUE } from '../../../config/env';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
 import type { HomeStackScreenProps } from '../../../navigation/types';
-import { CompetitionCard } from '../components/CompetitionCard';
+import { colors, spacing } from '../../../theme';
+import { FilterButtons } from '../components/FilterButtons';
 import { HomeHeader } from '../components/HomeHeader';
-import { TeamCard } from '../components/TeamCard';
-import { filterTeamsByName } from '../filterTeams';
-import { useGetLeagueTeamsQuery } from '../teamsApi';
-import type { Team } from '../types';
-
-/** Longest search text accepted, so the input cannot grow without limit. */
-const MAX_SEARCH_LENGTH = 50;
+import { LeagueCard } from '../components/LeagueCard';
+import { filterBySport, HOME_FILTERS, type HomeFilter, type LeagueSummary } from '../homeFilters';
+import { useLeagueDirectory } from '../hooks/useLeagueDirectory';
 
 /**
- * Home: header, competition card, search, team count and the team list.
- * The header stays visible in every state, and pull-to-refresh works
- * even when the list is empty or failed to load.
+ * Home screen. The filter buttons choose a sport, or All. The list shows the
+ * leagues for that choice, newest first. Tapping a league opens its page.
  */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
-  const { data, isLoading, isFetching, isError, error, refetch } =
-    useGetLeagueTeamsQuery(DEFAULT_LEAGUE);
-  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<HomeFilter>('all');
+  const directory = useLeagueDirectory();
 
-  const teams = useMemo(() => data ?? [], [data]);
-  const visibleTeams = useMemo(() => filterTeamsByName(teams, query), [teams, query]);
-  const isSearching = query.trim().length > 0;
-
-  const handleRetry = () => {
-    refetch();
-  };
-
-  const countLabel = isSearching
-    ? `${visibleTeams.length} of ${teams.length} teams`
-    : `${teams.length} teams`;
+  const leagues = useMemo(
+    () => filterBySport(directory.summaries, filter === 'all' ? null : filter),
+    [directory.summaries, filter],
+  );
 
   const header = (
     <View style={styles.header}>
       <HomeHeader />
-      <CompetitionCard />
-      <TextField
-        label="Search teams"
-        value={query}
-        onChangeText={setQuery}
-        placeholder="e.g. Arsenal"
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="search"
-        maxLength={MAX_SEARCH_LENGTH}
-      />
-      {!isLoading && !isError ? (
-        <Text style={[typography.caption, styles.count]} accessibilityLiveRegion="polite">
-          {countLabel}
-        </Text>
-      ) : null}
+      <FilterButtons options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
     </View>
   );
 
-  // Chooses what appears under the header when there are no rows to show.
-  const renderEmptyContent = () => {
-    if (isLoading) {
-      return <LoadingState label="Loading teams…" />;
+  const status = (() => {
+    if (directory.isLoading) {
+      return <LoadingState label="Loading leagues…" />;
     }
-    if (isError) {
-      return <ErrorState message={getErrorMessage(error)} onRetry={handleRetry} />;
-    }
-    if (isSearching) {
+    if (directory.isError) {
       return (
-        <EmptyState
-          icon="search"
-          title="No matching teams"
-          message={`No team name contains "${query.trim()}".`}
+        <ErrorState
+          message={getErrorMessage(directory.error)}
+          onRetry={() => {
+            directory.refetch();
+          }}
         />
       );
     }
     return (
-      <EmptyState
-        icon="inbox"
-        title="No teams to show"
-        message={`We could not find any teams in the ${DEFAULT_LEAGUE}. Pull down to refresh.`}
-      />
+      <EmptyState icon="inbox" title="No leagues here" message="There are no leagues for this sport yet." />
     );
-  };
+  })();
 
   return (
     <Screen padded={false}>
-      <FlatList<Team>
-        data={visibleTeams}
-        keyExtractor={(team) => team.id}
+      <FlatList<LeagueSummary>
+        data={directory.isLoading || directory.isError ? [] : leagues}
+        keyExtractor={(item) => item.league.id}
         contentContainerStyle={styles.list}
-        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
         renderItem={({ item }) => (
-          <TeamCard team={item} onPress={() => navigation.navigate('Details', { teamId: item.id })} />
+          <LeagueCard
+            summary={item}
+            onPress={() => navigation.navigate('League', { leagueId: item.league.id })}
+          />
         )}
-        ListEmptyComponent={<View style={styles.emptyWrapper}>{renderEmptyContent()}</View>}
+        ListEmptyComponent={<View style={styles.emptyWrapper}>{status}</View>}
         refreshControl={
           <RefreshControl
-            refreshing={isFetching}
-            onRefresh={handleRetry}
+            refreshing={directory.isFetching}
+            onRefresh={() => {
+              directory.refetch();
+            }}
             tintColor={colors.primary}
           />
         }
@@ -118,9 +86,6 @@ const styles = StyleSheet.create({
   header: {
     gap: spacing.lg,
     paddingBottom: spacing.sm,
-  },
-  count: {
-    color: colors.textSecondary,
   },
   emptyWrapper: {
     paddingVertical: spacing.xl,

@@ -8,16 +8,19 @@ import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { useGetTeamByIdQuery } from '../teamsApi';
 import { InfoRow } from '../components/InfoRow';
 import { TeamBadge } from '../components/TeamBadge';
+import { TeamPlayers } from '../components/TeamPlayers';
 
 interface DetailsScreenProps {
   teamId: string;
+  /** Opens the player page for the tapped squad member. */
+  onPlayerPress: (playerId: string) => void;
 }
 
 /**
  * Loads one team by ID. Only the ID is passed in, so the screen always shows
  * the current data for that team.
  */
-export function DetailsScreen({ teamId }: DetailsScreenProps) {
+export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
   const { data: team, isLoading, isError, error, refetch } = useGetTeamByIdQuery(teamId);
 
   if (isLoading) {
@@ -65,10 +68,14 @@ export function DetailsScreen({ teamId }: DetailsScreenProps) {
         <Card style={styles.section}>
           <InfoRow icon="map-pin" label="Stadium" value={team.stadium} />
           <InfoRow icon="flag" label="Country" value={team.country} />
+          <InfoRow icon="calendar" label="Founded" value={team.founded} />
+          <InfoRow icon="user" label="Manager" value={team.manager} />
           {team.description ? (
             <Text style={[typography.body, styles.description]}>{team.description}</Text>
           ) : null}
         </Card>
+
+        <TeamPlayers teamId={team.id} onPlayerPress={onPlayerPress} />
 
         <FavouriteToggle team={team} />
         <FavouriteNotesCard teamId={team.id} />

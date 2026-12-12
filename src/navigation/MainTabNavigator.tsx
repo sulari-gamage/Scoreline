@@ -4,6 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Feather from 'react-native-vector-icons/Feather';
 import { DetailsScreen } from '../features/teams/screens/DetailsScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
+import { LeagueScreen } from '../features/teams/screens/LeagueScreen';
+import { PlayerScreen } from '../features/teams/screens/PlayerScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
@@ -52,8 +54,17 @@ function HomeStackNavigator() {
         component={HomeScreen}
         options={{ headerShown: false }}
       />
+      <HomeStack.Screen name="League" component={LeagueScreen} options={{ title: 'League' }} />
       <HomeStack.Screen name="Details" options={{ title: 'Team details' }}>
-        {({ route }) => <DetailsScreen teamId={route.params.teamId} />}
+        {({ route, navigation }) => (
+          <DetailsScreen
+            teamId={route.params.teamId}
+            onPlayerPress={(playerId) => navigation.navigate('Player', { playerId })}
+          />
+        )}
+      </HomeStack.Screen>
+      <HomeStack.Screen name="Player" options={{ title: 'Player details' }}>
+        {({ route }) => <PlayerScreen playerId={route.params.playerId} />}
       </HomeStack.Screen>
     </HomeStack.Navigator>
   );
@@ -64,7 +75,15 @@ function FavouritesStackNavigator() {
     <FavouritesStack.Navigator screenOptions={stackScreenOptions}>
       <FavouritesStack.Screen name="Favourites" component={FavouritesScreen} options={{ title: 'Favourites' }} />
       <FavouritesStack.Screen name="Details" options={{ title: 'Team details' }}>
-        {({ route }) => <DetailsScreen teamId={route.params.teamId} />}
+        {({ route, navigation }) => (
+          <DetailsScreen
+            teamId={route.params.teamId}
+            onPlayerPress={(playerId) => navigation.navigate('Player', { playerId })}
+          />
+        )}
+      </FavouritesStack.Screen>
+      <FavouritesStack.Screen name="Player" options={{ title: 'Player details' }}>
+        {({ route }) => <PlayerScreen playerId={route.params.playerId} />}
       </FavouritesStack.Screen>
     </FavouritesStack.Navigator>
   );
