@@ -2,6 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Feather from 'react-native-vector-icons/Feather';
+import { HeaderProfileButton } from '../features/profile/components/HeaderProfileButton';
 import { DetailsScreen } from '../features/teams/screens/DetailsScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
 import { LeagueScreen } from '../features/teams/screens/LeagueScreen';
@@ -40,9 +41,11 @@ function ProfileTabIcon({ color, size }: TabIconProps) {
   return <Feather name="user" color={color} size={size} />;
 }
 
+/** Shared header settings. Every stack page shows the profile shortcut on the right. */
 const stackScreenOptions = {
   headerTintColor: colors.primary,
   headerShadowVisible: false,
+  headerRight: () => <HeaderProfileButton />,
   contentStyle: { backgroundColor: colors.background },
 } as const;
 

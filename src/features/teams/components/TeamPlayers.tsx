@@ -1,11 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Feather from 'react-native-vector-icons/Feather';
+import { StyleSheet, Text } from 'react-native';
 import { Card, ErrorState, LoadingState } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
+import { colors, spacing, typography } from '../../../theme';
 import type { Player } from '../types';
 import { useGetTeamPlayersQuery } from '../teamsApi';
+import { PlayerRow } from './PlayerRow';
 
 interface TeamPlayersProps {
   teamId: string;
@@ -39,7 +39,12 @@ export function TeamPlayers({ teamId, onPlayerPress }: TeamPlayersProps) {
       return <Text style={[typography.caption, styles.muted]}>No players are listed for this team.</Text>;
     }
     return players.map((player) => (
-      <PlayerRow key={player.id} player={player} onPress={() => onPlayerPress(player.id)} />
+      <PlayerRow
+        key={player.id}
+        player={player}
+        meta={squadMeta(player)}
+        onPress={() => onPlayerPress(player.id)}
+      />
     ));
   })();
 
@@ -53,34 +58,12 @@ export function TeamPlayers({ teamId, onPlayerPress }: TeamPlayersProps) {
   );
 }
 
-interface PlayerRowProps {
-  player: Player;
-  onPress: () => void;
-}
-
-/** One squad member: name, position and shirt number. Tapping opens the player page. */
-function PlayerRow({ player, onPress }: PlayerRowProps) {
-  const details = [player.position, player.number ? `#${player.number}` : undefined]
-    .filter((part): part is string => Boolean(part))
-    .join(' · ');
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${player.name}${details ? `, ${details}` : ''}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
-      <View style={styles.avatar}>
-        <Feather name="user" size={20} color={colors.primary} />
-      </View>
-      <View style={styles.text}>
-        <Text style={[typography.body, styles.name]}>{player.name}</Text>
-        {details ? <Text style={[typography.caption, styles.muted]}>{details}</Text> : null}
-      </View>
-      <Feather name="chevron-right" size={20} color={colors.textMuted} />
-    </Pressable>
+/** Position and shirt number, e.g. "Forward · #9". */
+function squadMeta(player: Player): string | undefined {
+  const parts = [player.position, player.number ? `#${player.number}` : undefined].filter(
+    (part): part is string => Boolean(part),
   );
+  return parts.length > 0 ? parts.join(' · ') : undefined;
 }
 
 const styles = StyleSheet.create({
@@ -92,28 +75,5 @@ const styles = StyleSheet.create({
   },
   muted: {
     color: colors.textSecondary,
-  },
-  row: {
-    minHeight: minTouchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  avatar: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  text: {
-    flex: 1,
-  },
-  name: {
-    color: colors.textPrimary,
   },
 });

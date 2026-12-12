@@ -45,6 +45,22 @@ export const teamsApi = createApi({
       }),
       transformResponse: (response: unknown) => parseMatches(response),
     }),
+    /** Teams whose name contains the text, from any league. */
+    searchTeams: builder.query<Team[], string>({
+      query: (text) => ({
+        url: '/searchteams.php',
+        params: { t: text },
+      }),
+      transformResponse: (response: unknown) => parseTeams(response),
+    }),
+    /** Players whose name contains the text. Each result includes its club. */
+    searchPlayers: builder.query<Player[], string>({
+      query: (text) => ({
+        url: '/searchplayers.php',
+        params: { p: text },
+      }),
+      transformResponse: (response: unknown) => parsePlayers(response),
+    }),
     getPlayerById: builder.query<Player | null, string>({
       query: (playerId) => ({
         url: '/lookupplayer.php',
@@ -91,4 +107,6 @@ export const {
   useGetPlayerByIdQuery,
   useGetLeagueUpcomingMatchesQuery,
   useGetLeagueRecentMatchesQuery,
+  useSearchTeamsQuery,
+  useSearchPlayersQuery,
 } = teamsApi;

@@ -13,6 +13,7 @@ const flexibleText = z.union([z.string(), z.number()]).nullish();
 const rawPlayerSchema = z.object({
   idPlayer: z.string().min(1),
   strPlayer: z.string().min(1),
+  strTeam: z.string().nullish(),
   strPosition: z.string().nullish(),
   strNumber: flexibleText,
   strNationality: z.string().nullish(),
@@ -39,6 +40,7 @@ function toPlayer(raw: z.infer<typeof rawPlayerSchema>): Player {
   return {
     id: raw.idPlayer,
     name: cleanText(raw.strPlayer) ?? raw.strPlayer,
+    team: cleanText(raw.strTeam),
     position: cleanText(raw.strPosition),
     number: toText(raw.strNumber),
     nationality: cleanText(raw.strNationality),

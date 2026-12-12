@@ -1,16 +1,17 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Feather from 'react-native-vector-icons/Feather';
-import { useConfirmSignOut } from '../../auth/hooks/useConfirmSignOut';
+import { StyleSheet, Text, View } from 'react-native';
 import { selectDisplayUser } from '../../profile/selectors';
 import { AppLogo } from '../../../components/ui';
+import { HeaderProfileButton } from '../../profile/components/HeaderProfileButton';
 import { useAppSelector } from '../../../store/hooks';
 import { colors, minTouchTarget, spacing, typography } from '../../../theme';
 
-/** Top of the Home screen: app name, welcome message, user name and sign-out. */
+/**
+ * Top of the Home screen: app name, welcome message, user name and the profile
+ * shortcut. Sign-out lives on the Profile page.
+ */
 export function HomeHeader() {
   const user = useAppSelector(selectDisplayUser);
-  const confirmSignOut = useConfirmSignOut();
 
   return (
     <View style={styles.row}>
@@ -25,15 +26,7 @@ export function HomeHeader() {
         </View>
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Sign out"
-        onPress={confirmSignOut}
-        hitSlop={8}
-        style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}
-      >
-        <Feather name="log-out" size={20} color={colors.primary} />
-      </Pressable>
+      <HeaderProfileButton />
     </View>
   );
 }
@@ -62,14 +55,5 @@ const styles = StyleSheet.create({
   },
   userName: {
     color: colors.textPrimary,
-  },
-  signOut: {
-    minWidth: minTouchTarget,
-    minHeight: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.6,
   },
 });

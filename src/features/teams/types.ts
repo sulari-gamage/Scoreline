@@ -29,6 +29,8 @@ export interface Match {
 export interface Player {
   id: string;
   name: string;
+  /** Club name, filled in by player search results. */
+  team?: string;
   position?: string;
   number?: string;
   nationality?: string;
