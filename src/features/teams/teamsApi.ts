@@ -79,6 +79,24 @@ export const teamsApi = createApi({
      * Looks up several leagues by ID. Any failed request fails the whole query,
      * so the screen never shows a partial list without saying so.
      */
+    /**
+     * Next fixtures for several leagues, combined. Unlike the directory, a league
+     * that fails is left out rather than failing everything: the banner is extra
+     * information, so a partial result is still useful.
+     */
+    getUpcomingFixtures: builder.query<{ leagueId: string; matches: Match[] }[], readonly string[]>({
+      async queryFn(leagueIds, _api, _extra, baseQuery) {
+        const responses = await Promise.all(
+          leagueIds.map((id) => baseQuery({ url: '/eventsnextleague.php', params: { id } })),
+        );
+        return {
+          data: responses.map((response, index) => ({
+            leagueId: leagueIds[index],
+            matches: response.error ? [] : parseMatches(response.data),
+          })),
+        };
+      },
+    }),
     getLeagueDirectory: builder.query<LeagueDetails[], readonly string[]>({
       async queryFn(leagueIds, _api, _extra, baseQuery) {
         const responses = await Promise.all(
@@ -107,6 +125,7 @@ export const {
   useGetPlayerByIdQuery,
   useGetLeagueUpcomingMatchesQuery,
   useGetLeagueRecentMatchesQuery,
+  useGetUpcomingFixturesQuery,
   useSearchTeamsQuery,
   useSearchPlayersQuery,
 } = teamsApi;

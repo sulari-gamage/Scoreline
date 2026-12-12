@@ -1,19 +1,23 @@
 import React from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { spacing, useThemedStyles, type ThemeColors } from '../../theme';
 
 interface ScreenProps {
   children: React.ReactNode;
   padded?: boolean;
   style?: ViewStyle;
+  /** Safe-area edges to pad. Leave out 'top' when the page draws behind the status bar. */
+  edges?: readonly Edge[];
 }
 
 /** Safe-area aware wrapper that applies the app background and page padding. */
-export function Screen({ children, padded = true, style }: ScreenProps) {
+export function Screen({ children, padded = true, style, edges }: ScreenProps) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <SafeAreaView style={[styles.screen, padded && styles.padded, style]}>{children}</SafeAreaView>
+    <SafeAreaView edges={edges} style={[styles.screen, padded && styles.padded, style]}>
+      {children}
+    </SafeAreaView>
   );
 }
 

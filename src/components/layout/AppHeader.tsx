@@ -10,11 +10,16 @@ import { ThemeToggleButton } from './ThemeToggleButton';
 /** Logo size in the header, in density-independent pixels. */
 const LOGO_SIZE = 40;
 
+interface AppHeaderProps {
+  /** True when the header sits on the coloured band, so its text uses the onPrimary colour. */
+  onBand?: boolean;
+}
+
 /**
  * Header for the main pages (Home, Favourites, Profile): logo, app name and a
  * welcome line on the left; dark mode toggle and profile shortcut on the right.
  */
-export function AppHeader() {
+export function AppHeader({ onBand = false }: AppHeaderProps) {
   const styles = useThemedStyles(makeStyles);
   const user = useAppSelector(selectDisplayUser);
 
@@ -23,10 +28,10 @@ export function AppHeader() {
       <View style={styles.brand}>
         <AppLogo size={LOGO_SIZE} />
         <View style={styles.textBlock}>
-          <Text style={[typography.label, styles.appName]} numberOfLines={1}>
+          <Text style={[typography.label, onBand ? styles.onBand : styles.appName]} numberOfLines={1}>
             Scoreline
           </Text>
-          <Text style={[typography.caption, styles.welcome]} numberOfLines={1}>
+          <Text style={[typography.caption, onBand ? styles.onBand : styles.welcome]} numberOfLines={1}>
             {`Welcome back, ${user?.firstName ?? 'there'}`}
           </Text>
         </View>
@@ -41,6 +46,15 @@ export function AppHeader() {
 }
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  appName: {
+    color: colors.primary,
+  },
+  welcome: {
+    color: colors.textSecondary,
+  },
+  onBand: {
+    color: colors.onPrimary,
+  },
   row: {
     flex: 1,
     flexDirection: 'row',
@@ -56,12 +70,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   textBlock: {
     flexShrink: 1,
-  },
-  appName: {
-    color: colors.primary,
-  },
-  welcome: {
-    color: colors.textSecondary,
   },
   actions: {
     flexDirection: 'row',

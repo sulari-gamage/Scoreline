@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Avatar } from '../../../components/ui/Avatar';
 import { useAppSelector } from '../../../store/hooks';
@@ -40,7 +40,9 @@ export function HeaderProfileButton({ compact = false }: HeaderProfileButtonProp
       ]}
     >
       {compact ? (
-        <Avatar name={fullName} size={36} />
+        <View style={styles.ring}>
+          <Avatar name={fullName} size={36} />
+        </View>
       ) : (
         <>
           <Avatar name={fullName} imageUri={user.image} size={32} />
@@ -67,6 +69,14 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     height: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  ring: {
+    padding: 2,
+    borderRadius: 21,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    elevation: 3,
   },
   pressed: {
     opacity: 0.6,

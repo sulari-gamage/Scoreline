@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import { EmptyState, ErrorState, LoadingState, Screen, TextField } from '../../../components/ui';
+import { FlatList, RefreshControl, StatusBar, StyleSheet, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import { EmptyState, ErrorState, LoadingState, Screen, SearchField } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import type { HomeStackScreenProps } from '../../../navigation/types';
-import { spacing, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
+import { minTouchTarget, spacing, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { FilterButtons } from '../components/FilterButtons';
 import { AppHeader } from '../../../components/layout/AppHeader';
 import { HeaderBand } from '../../../components/layout/HeaderBand';
@@ -12,6 +13,8 @@ import { SearchResults } from '../components/SearchResults';
 import { filterBySport, HOME_FILTERS, type HomeFilter, type LeagueSummary } from '../homeFilters';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useLeagueDirectory } from '../hooks/useLeagueDirectory';
+import { useUpcomingEvents } from '../hooks/useUpcomingEvents';
+import { UpcomingEventsBanner } from '../components/UpcomingEventsBanner';
 import { findLeagues, isSearchable } from '../search';
 import { useSearchPlayersQuery, useSearchTeamsQuery } from '../teamsApi';
 
@@ -21,17 +24,26 @@ const MAX_SEARCH_LENGTH = 50;
 /** How long typing must pause before the sports API is searched. */
 const SEARCH_DELAY_MS = 400;
 
+/** The search field hangs half its height below the coloured band. */
+const SEARCH_OVERHANG = minTouchTarget / 2;
+
+/** Home draws behind the status bar, so the top edge is not padded. */
+const HOME_EDGES = ['left', 'right', 'bottom'] as const;
+
 /**
  * Home screen. Without a search, the filter buttons choose a sport (or All) and
  * the list shows those leagues, newest first. With a search, leagues, teams and
  * players whose names match are shown, across all sports.
  */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  // Status bar icons sit on the coloured band here, so they use the band's contrast colour.
+  const isFocused = useIsFocused();
   const [filter, setFilter] = useState<HomeFilter>('all');
   const [query, setQuery] = useState('');
   const directory = useLeagueDirectory();
+  const upcoming = useUpcomingEvents();
 
   const trimmedQuery = query.trim();
   const isSearching = trimmedQuery.length > 0;
@@ -52,28 +64,30 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
 
   const header = (
     <View style={styles.header}>
-      <HeaderBand>
-        <AppHeader />
-        <TextField
-          label="Search leagues, teams and players"
+      {isFocused ? <StatusBar barStyle={isDark ? 'dark-content' : 'light-content'} /> : null}
+      <HeaderBand overhang={SEARCH_OVERHANG}>
+        <AppHeader onBand />
+        <SearchField
+          placeholder="Search leagues, teams and players"
           value={query}
           onChangeText={setQuery}
-          placeholder="e.g. Arsenal, LeBron or NBA"
           autoCapitalize="none"
           autoCorrect={false}
-          returnKeyType="search"
           maxLength={MAX_SEARCH_LENGTH}
         />
       </HeaderBand>
       {!isSearching ? (
-        <FilterButtons options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
+        <>
+          <FilterButtons options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
+          <UpcomingEventsBanner events={upcoming.events} />
+        </>
       ) : null}
     </View>
   );
 
   if (isSearching) {
     return (
-      <Screen padded={false}>
+      <Screen padded={false} edges={HOME_EDGES}>
         <SearchResults
           header={header}
           query={trimmedQuery}
@@ -119,7 +133,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   })();
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} edges={HOME_EDGES}>
       <FlatList<LeagueSummary>
         data={directory.isLoading || directory.isError ? [] : leagues}
         keyExtractor={(item) => item.league.id}

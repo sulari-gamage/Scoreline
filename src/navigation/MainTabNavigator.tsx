@@ -12,13 +12,17 @@ import { FavouritesScreen } from '../features/favourites/screens/FavouritesScree
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { SettingsScreen } from '../features/settings/screens/SettingsScreen';
-import { minTouchTarget, useTheme } from '../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { minTouchTarget, spacing, useTheme } from '../theme';
 import type {
   FavouritesStackParamList,
   HomeStackParamList,
   MainTabParamList,
   ProfileStackParamList,
 } from './types';
+
+/** Height of the bottom tab bar above the system navigation area. */
+const TAB_BAR_HEIGHT = 68;
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
@@ -129,13 +133,18 @@ function ProfileStackNavigator() {
 /** Signed-in area: bottom tabs for Home, Favourites and Profile, each with its own stack. */
 export function MainTabNavigator() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          height: TAB_BAR_HEIGHT + insets.bottom,
+          paddingTop: spacing.sm,
+        },
         tabBarItemStyle: { minHeight: minTouchTarget },
       }}
     >
