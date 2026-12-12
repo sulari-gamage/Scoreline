@@ -1,7 +1,7 @@
 /** Colour tokens. Components read colours from here and never hard-code hex values. */
 export const colors = {
-  primary: '#0F766E',
-  primaryPressed: '#115E59',
+  primary: '#1D4ED8',
+  primaryPressed: '#1E40AF',
   onPrimary: '#FFFFFF',
   background: '#F4F6F8',
   surface: '#FFFFFF',
