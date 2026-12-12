@@ -74,7 +74,9 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
                 autoComplete="password"
                 textContentType="password"
                 returnKeyType="go"
-                onSubmitEditing={() => void handleSubmit(onSubmit)()}
+                onSubmitEditing={() => {
+                  handleSubmit(onSubmit)();
+                }}
               />
             )}
           />

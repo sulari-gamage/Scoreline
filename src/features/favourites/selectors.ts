@@ -10,3 +10,7 @@ export const selectFavouriteList = createSelector([selectFavouriteItems], (items
 
 export const selectIsFavourite = (teamId: string) => (state: RootState) =>
   Boolean(state.favourites.items[teamId]);
+
+/** The saved entry for a team, or undefined when the team is not a favourite. */
+export const selectFavouriteEntry = (teamId: string) => (state: RootState) =>
+  state.favourites.items[teamId];

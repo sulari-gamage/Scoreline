@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Camera is used only for personal team photos, and the user is asked first. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Only needed for the gallery on Android 12 and below. Android 13+ uses the system picker. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- The app still runs on devices without a camera. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
       android:name=".MainApplication"

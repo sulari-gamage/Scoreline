@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isAllowedPhotoDataUri, MAX_NOTE_LENGTH } from './validation';
 
 /**
  * Validates favourites read back from storage. Anything that does not match is
@@ -20,6 +21,8 @@ const teamSchema = z.object({
 const favouriteEntrySchema = z.object({
   team: teamSchema,
   savedAt: z.string(),
+  note: z.string().max(MAX_NOTE_LENGTH).optional(),
+  photoUri: z.string().refine(isAllowedPhotoDataUri).optional(),
 });
 
 export const favouritesFileSchema = z.record(z.string(), favouriteEntrySchema);

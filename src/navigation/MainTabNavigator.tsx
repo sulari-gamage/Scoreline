@@ -17,6 +17,24 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const FavouritesStack = createNativeStackNavigator<FavouritesStackParamList>();
 
+/** Defined once at module level so React does not recreate these components on each render. */
+function renderUserHeaderActions() {
+  return <UserHeaderActions />;
+}
+
+interface TabIconProps {
+  color: string;
+  size: number;
+}
+
+function HomeTabIcon({ color, size }: TabIconProps) {
+  return <Feather name="home" color={color} size={size} />;
+}
+
+function FavouritesTabIcon({ color, size }: TabIconProps) {
+  return <Feather name="heart" color={color} size={size} />;
+}
+
 const stackScreenOptions = {
   headerTintColor: colors.primary,
   headerShadowVisible: false,
@@ -29,7 +47,7 @@ function HomeStackNavigator() {
       <HomeStack.Screen
         name="Home"
         component={HomeScreen}
-        options={{ title: 'Scoreline', headerRight: () => <UserHeaderActions /> }}
+        options={{ title: 'Scoreline', headerRight: renderUserHeaderActions }}
       />
       <HomeStack.Screen name="Details" options={{ title: 'Team details' }}>
         {({ route }) => <DetailsScreen teamId={route.params.teamId} />}
@@ -66,7 +84,7 @@ export function MainTabNavigator() {
         component={HomeStackNavigator}
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Feather name="home" color={color} size={size} />,
+          tabBarIcon: HomeTabIcon,
         }}
       />
       <Tab.Screen
@@ -74,7 +92,7 @@ export function MainTabNavigator() {
         component={FavouritesStackNavigator}
         options={{
           title: 'Favourites',
-          tabBarIcon: ({ color, size }) => <Feather name="heart" color={color} size={size} />,
+          tabBarIcon: FavouritesTabIcon,
         }}
       />
     </Tab.Navigator>

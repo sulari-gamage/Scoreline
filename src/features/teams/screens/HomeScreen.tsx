@@ -24,7 +24,12 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   if (isError) {
     return (
       <Screen>
-        <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />
+        <ErrorState
+          message={getErrorMessage(error)}
+          onRetry={() => {
+            refetch();
+          }}
+        />
       </Screen>
     );
   }
@@ -48,7 +53,9 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
         refreshControl={
           <RefreshControl
             refreshing={isFetching}
-            onRefresh={() => void refetch()}
+            onRefresh={() => {
+              refetch();
+            }}
             tintColor={colors.primary}
           />
         }

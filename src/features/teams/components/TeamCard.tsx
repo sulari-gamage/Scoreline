@@ -13,7 +13,7 @@ interface TeamCardProps {
 }
 
 /** A team in the Home list: crest, name, a detail line and a favourite heart. */
-export const TeamCard = memo(function TeamCard({ team, onPress }: TeamCardProps) {
+export const TeamCard = memo(function TeamCardView({ team, onPress }: TeamCardProps) {
   const subtitle = team.stadium ?? team.country ?? 'Tap to see details';
 
   return (

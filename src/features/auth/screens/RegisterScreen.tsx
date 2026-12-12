@@ -33,10 +33,14 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
 
   const onSubmit = async (values: RegisterFormValues) => {
     // confirmPassword is only for validation and is never sent to the server.
-    const { confirmPassword: _confirmPassword, ...payload } = values;
+    const { firstName, lastName, email, username, password } = values;
     try {
-      await registerUser(payload).unwrap();
-      Alert.alert('Account created', 'Please sign in with your new account.');
+      await registerUser({ firstName, lastName, email, username, password }).unwrap();
+      // The sports API is a demo service: new accounts are not stored there, so they cannot sign in.
+      Alert.alert(
+        'Demo accounts only',
+        'Accounts created here are not saved on the server. Sign in with the demo account emilys / emilyspass.',
+      );
       navigation.navigate('Login');
     } catch (error) {
       setError('root', { message: getErrorMessage(error) });

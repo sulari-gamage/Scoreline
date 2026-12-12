@@ -1,113 +1,122 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Scoreline
 
-# Getting Started
+Scoreline is a React Native app for discovering football teams. Users sign in, browse the teams in the English Premier League, open a team's details, and save favourites. Each saved team can also have a personal note and a photo.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Built for IN3210 Assignment 2 (Sports domain, personal notes and photos twist).
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Sign in** with validated fields. The session token is stored in the device Keychain, never in app storage.
+- **Home** lists teams with loading, error (with retry), and empty states. Pull to refresh.
+- **Team details** loads a single team by ID, with its stadium, country and description.
+- **Favourites** are saved on the device and survive restarts. The heart is solid blue when a team is saved.
+- **Personal notes and photos** on saved teams. Notes are up to 280 characters. Photos come from the camera or the photo library, and camera permission is requested before use.
+- **Typed navigation** with an auth flow, bottom tabs (Home and Favourites), and a stack for team details.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Screenshots
 
-```sh
-# Using npm
-npm start
+Add screenshots to `docs/screenshots/` before submission and link them here:
 
-# OR using Yarn
-yarn start
+| Login | Home | Team details | Favourites | Notes and photo |
+| --- | --- | --- | --- | --- |
+| `login.png` | `home.png` | `details.png` | `favourites.png` | `notes.png` |
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| App | React Native 0.89, React 19, TypeScript |
+| State | Redux Toolkit, RTK Query, React Redux |
+| Navigation | React Navigation 7 (native stack, bottom tabs) |
+| Forms | React Hook Form with Zod 4 schemas |
+| Secure storage | `react-native-keychain` (auth token) |
+| Local storage | `react-native-mmkv` (favourites, notes, photos) |
+| Camera | `react-native-image-picker`, `react-native-permissions` |
+| Icons | Feather via `react-native-vector-icons`, heart drawn with `react-native-svg` |
+
+## Project structure
+
+Code is grouped by feature. Each feature holds its own components, screens, API slice and state.
+
+```
+src/
+  app/            Providers (Redux, safe area, navigation container)
+  components/ui/  Shared UI: Button, TextField, Card, Screen, states, HeartIcon
+  config/         Environment settings (API base URLs, timeouts, default league)
+  features/
+    auth/         Login, register, session restore, sign-out
+    teams/        Team list, team details, API parsing
+    favourites/   Saved teams, notes and photos, storage listener
+  navigation/     Typed navigators and route parameter types
+  services/
+    api/          Error classification and friendly messages
+    camera/       Photo capture and library picker with permission handling
+    keychain/     Secure token storage
+    storage/      MMKV instance, favourites persistence
+  store/          Redux store and typed hooks
+  theme/          Colours, spacing, typography, touch target size
+  utils/          Small helpers (HTTPS URL check)
+__tests__/        Unit tests for schemas, reducers and utilities
 ```
 
-## Step 2: Build and run your app
+## Setup
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+Complete the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) first.
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+npm install
+npm start            # terminal 1: Metro bundler
+npm run android      # terminal 2: build and run on an emulator or device
 ```
 
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+Other commands:
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+npm test             # Jest unit tests
+npm run lint         # ESLint
+npx tsc --noEmit     # TypeScript type check
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+### Demo account
 
-```sh
-npx react-native spm update
-```
+Sign in with the public demo account from DummyJSON:
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+- Username: `emilys`
+- Password: `emilyspass`
 
-```sh
-npx react-native spm add --deintegrate
-```
+Accounts created in the app are demo-only. The sign-up form sends the request to DummyJSON, which does not store the account, so these accounts cannot sign in later. The app tells the user this after registering.
 
-#### Using CocoaPods instead
+## Data sources
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+- **Authentication:** [DummyJSON](https://dummyjson.com) (`/auth/login`, `/auth/me`).
+- **Teams:** [TheSportsDB](https://www.thesportsdb.com/api.php) (`search_all_teams.php`, `lookupteam.php`). The app uses the public test key `123`.
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+API addresses are in `src/config/env.ts`. The file contains no secrets.
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+## Security
 
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+- The auth token is stored only in the device Keychain (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). It is never written to MMKV or to Redux persistence. Signing out clears it and the cached API data.
+- Only HTTPS URLs are used. Insecure badge images are dropped.
+- API responses and stored favourites are validated with Zod. Corrupted local data is removed, and the app starts with an empty list.
+- Login errors use one generic message, so the app does not reveal whether a username exists.
+- Photos must be JPEG or PNG and under about 750 KB. Other file types are rejected.
+- Camera permission is requested only when the user asks to take a photo. If it is blocked, the app explains this and offers to open Settings.
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Key decisions
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+> Replace this section with your own explanations before submission.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+- **Redux Toolkit with RTK Query:** server data (teams, auth) is handled by RTK Query. Favourites are local state, saved by a listener middleware, so the reducer stays pure and testable.
+- **Keychain for the token, MMKV for everything else:** the token is sensitive and needs hardware-backed storage. Favourites, notes and photos are not secrets, and MMKV is fast enough for them.
+- **Photos as data URIs:** photos are resized, compressed and stored as small base64 strings. This keeps the storage model simple. The size limit keeps reads fast.
+- **Feature folders:** each feature owns its screens, components and state, so changes stay local.
 
-## Step 3: Modify your app
+## Known limitations
 
-Now that you have successfully run the app, let's make changes!
+- Android is the tested platform. The iOS project has no camera or photo-library usage text in `Info.plist` yet, so the camera will not work on iOS until that is added.
+- The DummyJSON login is a demo service. New accounts cannot sign in.
+- Photos are stored inside the app, so they are lost if the app is uninstalled.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## AI usage
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+See [AI_USAGE.md](AI_USAGE.md).

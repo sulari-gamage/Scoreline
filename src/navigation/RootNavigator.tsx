@@ -15,7 +15,8 @@ export function RootNavigator() {
   const status = useAppSelector(selectAuthStatus);
 
   useEffect(() => {
-    void dispatch(restoreSession());
+    // restoreSession never rejects; failures are stored in auth state.
+    dispatch(restoreSession());
   }, [dispatch]);
 
   if (status === 'checking') {

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { colors, spacing, typography } from '../../../theme';
+import { FavouriteNotesCard } from '../../favourites/components/FavouriteNotesCard';
 import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { useGetTeamByIdQuery } from '../teamsApi';
 import { InfoRow } from '../components/InfoRow';
@@ -30,7 +31,12 @@ export function DetailsScreen({ teamId }: DetailsScreenProps) {
   if (isError) {
     return (
       <Screen>
-        <ErrorState message={getErrorMessage(error)} onRetry={() => void refetch()} />
+        <ErrorState
+          message={getErrorMessage(error)}
+          onRetry={() => {
+            refetch();
+          }}
+        />
       </Screen>
     );
   }
@@ -65,6 +71,7 @@ export function DetailsScreen({ teamId }: DetailsScreenProps) {
         </Card>
 
         <FavouriteToggle team={team} />
+        <FavouriteNotesCard teamId={team.id} />
       </ScrollView>
     </Screen>
   );

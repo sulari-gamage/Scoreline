@@ -14,7 +14,14 @@ export function UserHeaderActions() {
   const confirmSignOut = () => {
     Alert.alert('Sign out?', 'You will need to sign in again to see your teams.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => void dispatch(signOut()) },
+      {
+        text: 'Sign out',
+        style: 'destructive',
+        onPress: () => {
+          // signOut never rejects; it clears the token even if the request fails.
+          dispatch(signOut());
+        },
+      },
     ]);
   };
 
