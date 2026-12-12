@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { useGetLeagueRecentMatchesQuery, useGetLeagueUpcomingMatchesQuery } from '../teamsApi';
 import type { Match } from '../types';
 
@@ -40,6 +40,7 @@ interface MatchSectionProps {
 
 /** One titled list of matches with loading, error and empty states. */
 function MatchSection({ title, leagueId, useMatches, emptyMessage }: MatchSectionProps) {
+  const styles = useThemedStyles(makeStyles);
   const { data, isLoading, isError, error, refetch } = useMatches(leagueId);
   const matches: Match[] = data ?? [];
 
@@ -77,6 +78,7 @@ interface MatchRowProps {
 
 /** One match: teams, score when played, and date, time and venue when known. */
 function MatchRow({ match }: MatchRowProps) {
+  const styles = useThemedStyles(makeStyles);
   const hasScore = match.homeScore !== undefined && match.awayScore !== undefined;
   const scoreline = hasScore ? `${match.homeScore} – ${match.awayScore}` : 'vs';
   const when = [match.date, match.time ? `${match.time} UTC` : undefined]
@@ -100,7 +102,7 @@ function MatchRow({ match }: MatchRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     gap: spacing.md,
   },

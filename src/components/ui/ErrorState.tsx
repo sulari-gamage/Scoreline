@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../theme';
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -10,6 +10,7 @@ interface ErrorStateProps {
 
 /** Shown when loading failed. Offers a retry action when one is given. */
 export function ErrorState({ message, onRetry }: ErrorStateProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container} accessibilityRole="alert">
       <Text style={[typography.heading, styles.title]}>Something went wrong</Text>
@@ -19,7 +20,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',

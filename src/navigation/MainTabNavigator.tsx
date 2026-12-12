@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Feather from 'react-native-vector-icons/Feather';
+import { AppHeader } from '../components/layout/AppHeader';
 import { HeaderProfileButton } from '../features/profile/components/HeaderProfileButton';
 import { DetailsScreen } from '../features/teams/screens/DetailsScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
@@ -11,7 +12,7 @@ import { FavouritesScreen } from '../features/favourites/screens/FavouritesScree
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { SettingsScreen } from '../features/settings/screens/SettingsScreen';
-import { colors, minTouchTarget } from '../theme';
+import { minTouchTarget, useTheme } from '../theme';
 import type {
   FavouritesStackParamList,
   HomeStackParamList,
@@ -41,17 +42,30 @@ function ProfileTabIcon({ color, size }: TabIconProps) {
   return <Feather name="user" color={color} size={size} />;
 }
 
-/** Shared header settings. Every stack page shows the profile shortcut on the right. */
-const stackScreenOptions = {
-  headerTintColor: colors.primary,
-  headerShadowVisible: false,
-  headerRight: () => <HeaderProfileButton />,
-  contentStyle: { backgroundColor: colors.background },
-} as const;
+/** Header for the main pages: the app header replaces the title and the profile shortcut is dropped. */
+const mainPageHeaderOptions = {
+  headerTitle: () => <AppHeader />,
+  headerRight: () => null,
+};
+
+/** Shared header settings in the active theme. Every stack page shows the profile shortcut on the right. */
+function useStackScreenOptions() {
+  const { colors } = useTheme();
+  return useMemo(
+    () => ({
+      headerTintColor: colors.primary,
+      headerShadowVisible: false,
+      headerRight: () => <HeaderProfileButton />,
+      contentStyle: { backgroundColor: colors.background },
+    }),
+    [colors],
+  );
+}
 
 function HomeStackNavigator() {
+  const screenOptions = useStackScreenOptions();
   return (
-    <HomeStack.Navigator screenOptions={stackScreenOptions}>
+    <HomeStack.Navigator screenOptions={screenOptions}>
       <HomeStack.Screen
         name="Home"
         component={HomeScreen}
@@ -74,9 +88,14 @@ function HomeStackNavigator() {
 }
 
 function FavouritesStackNavigator() {
+  const screenOptions = useStackScreenOptions();
   return (
-    <FavouritesStack.Navigator screenOptions={stackScreenOptions}>
-      <FavouritesStack.Screen name="Favourites" component={FavouritesScreen} options={{ title: 'Favourites' }} />
+    <FavouritesStack.Navigator screenOptions={screenOptions}>
+      <FavouritesStack.Screen
+        name="Favourites"
+        component={FavouritesScreen}
+        options={mainPageHeaderOptions}
+      />
       <FavouritesStack.Screen name="Details" options={{ title: 'Team details' }}>
         {({ route, navigation }) => (
           <DetailsScreen
@@ -93,9 +112,14 @@ function FavouritesStackNavigator() {
 }
 
 function ProfileStackNavigator() {
+  const screenOptions = useStackScreenOptions();
   return (
-    <ProfileStack.Navigator screenOptions={stackScreenOptions}>
-      <ProfileStack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+    <ProfileStack.Navigator screenOptions={screenOptions}>
+      <ProfileStack.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={mainPageHeaderOptions}
+      />
       <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit profile' }} />
       <ProfileStack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
     </ProfileStack.Navigator>
@@ -104,6 +128,7 @@ function ProfileStackNavigator() {
 
 /** Signed-in area: bottom tabs for Home, Favourites and Profile, each with its own stack. */
 export function MainTabNavigator() {
+  const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={{

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
+import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import type { Player } from '../types';
 
 interface PlayerRowProps {
@@ -13,6 +13,8 @@ interface PlayerRowProps {
 
 /** One player in a list: name, detail line, and a chevron. Tapping opens the player page. */
 export function PlayerRow({ player, meta, onPress }: PlayerRowProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,7 +34,7 @@ export function PlayerRow({ player, meta, onPress }: PlayerRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     minHeight: minTouchTarget,
     flexDirection: 'row',

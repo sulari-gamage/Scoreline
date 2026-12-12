@@ -1,15 +1,15 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
 import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { store } from '../store';
+import { AppThemeContainer } from './AppThemeContainer';
 
-/** Global providers: Redux store, safe-area insets and navigation container. */
+/** Global providers: Redux store, safe-area insets, and the theme with navigation. */
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={store}>
       <SafeAreaProvider>
-        <NavigationContainer>{children}</NavigationContainer>
+        <AppThemeContainer>{children}</AppThemeContainer>
       </SafeAreaProvider>
     </Provider>
   );

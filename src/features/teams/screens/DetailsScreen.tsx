@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { FavouriteNotesCard } from '../../favourites/components/FavouriteNotesCard';
 import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { useGetTeamByIdQuery } from '../teamsApi';
@@ -21,6 +21,7 @@ interface DetailsScreenProps {
  * the current data for that team.
  */
 export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
+  const styles = useThemedStyles(makeStyles);
   const { data: team, isLoading, isError, error, refetch } = useGetTeamByIdQuery(teamId);
 
   if (isLoading) {
@@ -84,7 +85,7 @@ export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     gap: spacing.lg,
     paddingVertical: spacing.lg,

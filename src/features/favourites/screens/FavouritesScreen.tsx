@@ -1,7 +1,7 @@
 import React from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 import { EmptyState, Screen } from '../../../components/ui';
-import { spacing } from '../../../theme';
+import { spacing, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { FavouritesStackScreenProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectFavouriteList } from '../selectors';
@@ -9,6 +9,7 @@ import type { FavouriteEntry } from '../types';
 import { FavouriteCard } from '../components/FavouriteCard';
 
 export function FavouritesScreen({ navigation }: FavouritesStackScreenProps<'Favourites'>) {
+  const styles = useThemedStyles(makeStyles);
   const favourites = useAppSelector(selectFavouriteList);
 
   return (
@@ -35,7 +36,7 @@ export function FavouritesScreen({ navigation }: FavouritesStackScreenProps<'Fav
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
   list: {
     padding: spacing.lg,
     gap: spacing.md,

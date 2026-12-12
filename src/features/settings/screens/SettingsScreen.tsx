@@ -3,18 +3,20 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Screen } from '../../../components/ui';
 import { APP_VERSION } from '../../../config/env';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { notesCleared } from '../../favourites/favouritesSlice';
 import { selectFavouriteList } from '../../favourites/selectors';
 import { SettingRow } from '../components/SettingRow';
-import { selectConfirmSignOut, selectShowTeamBadges } from '../selectors';
+import { selectConfirmSignOut, selectDarkMode, selectShowTeamBadges } from '../selectors';
 import { settingsUpdated } from '../settingsSlice';
 
 /** Preferences, personal data controls and app information. */
 export function SettingsScreen() {
+  const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
   const showBadges = useAppSelector(selectShowTeamBadges);
   const confirmSignOut = useAppSelector(selectConfirmSignOut);
+  const darkMode = useAppSelector(selectDarkMode);
   const favourites = useAppSelector(selectFavouriteList);
 
   const personalCount = favourites.filter((entry) => entry.note || entry.photoUri).length;
@@ -41,6 +43,14 @@ export function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[typography.heading, styles.sectionTitle]}>Preferences</Text>
         <Card style={styles.section}>
+          <SettingRow
+            label="Dark mode"
+            description="Use dark colours across the app. Your choice is remembered."
+            value={darkMode}
+            onValueChange={(value) => {
+              dispatch(settingsUpdated({ darkMode: value }));
+            }}
+          />
           <SettingRow
             label="Show team badges"
             description="Turn off to show a neutral icon instead of team crests."
@@ -87,7 +97,7 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     gap: spacing.lg,
     paddingVertical: spacing.lg,

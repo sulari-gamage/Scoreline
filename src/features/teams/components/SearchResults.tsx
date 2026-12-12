@@ -2,7 +2,7 @@ import React, { type ReactElement } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { LeagueSummary } from '../homeFilters';
 import type { LeagueId } from '../leagues';
 import type { Player, Team } from '../types';
@@ -61,6 +61,7 @@ export function SearchResults({
   onOpenTeam,
   onOpenPlayer,
 }: SearchResultsProps) {
+  const styles = useThemedStyles(makeStyles);
   const leagueRows: SearchRow[] = leagues.map((summary) => ({ kind: 'league', summary }));
   const teamRows: SearchRow[] = teams.map((team) => ({ kind: 'team', team }));
   const playerRows: SearchRow[] = players.map((player) => ({ kind: 'player', player }));
@@ -135,7 +136,7 @@ export function SearchResults({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   list: {
     padding: spacing.lg,
     gap: spacing.md,

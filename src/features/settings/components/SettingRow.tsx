@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { colors, minTouchTarget, spacing, typography } from '../../../theme';
+import { minTouchTarget, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 
 interface SettingRowProps {
   label: string;
@@ -14,6 +14,8 @@ interface SettingRowProps {
  * easy to hit, and it has at least a 48 dp height.
  */
 export function SettingRow({ label, description, value, onValueChange }: SettingRowProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="switch"
@@ -39,7 +41,7 @@ export function SettingRow({ label, description, value, onValueChange }: Setting
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,7 +1,7 @@
 import React, { type ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 
 interface InfoRowProps {
   icon: ComponentProps<typeof Feather>['name'];
@@ -11,6 +11,8 @@ interface InfoRowProps {
 
 /** One labelled fact about a team. Renders nothing when the value is unknown. */
 export function InfoRow({ icon, label, value }: InfoRowProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   if (!value) {
     return null;
   }
@@ -26,7 +28,7 @@ export function InfoRow({ icon, label, value }: InfoRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

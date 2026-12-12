@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { Card } from '../../../components/ui';
-import { colors, minTouchTarget, spacing, typography } from '../../../theme';
+import { minTouchTarget, spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { isHttpsUrl } from '../../../utils/url';
 import type { AuthUser } from '../../auth/types';
 
@@ -19,6 +19,7 @@ function initialsOf(user: AuthUser): string {
 
 /** Avatar, full name, username and email of the signed-in user. */
 export function ProfileHeader({ user }: ProfileHeaderProps) {
+  const styles = useThemedStyles(makeStyles);
   if (!user) {
     return null;
   }
@@ -41,7 +42,7 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     alignItems: 'center',
     gap: spacing.xs,

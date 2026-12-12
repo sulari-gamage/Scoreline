@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
+import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 
 interface FilterButtonsProps<T extends string> {
   options: readonly { id: T; label: string }[];
@@ -10,6 +10,7 @@ interface FilterButtonsProps<T extends string> {
 
 /** Equal-width buttons where exactly one filter is active. */
 export function FilterButtons<T extends string>({ options, selected, onSelect }: FilterButtonsProps<T>) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
       {options.map((option) => {
@@ -41,7 +42,7 @@ export function FilterButtons<T extends string>({ options, selected, onSelect }:
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.sm,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../theme';
 
 interface LoadingStateProps {
   label?: string;
@@ -8,6 +8,8 @@ interface LoadingStateProps {
 
 /** Centred spinner with a text label. */
 export function LoadingState({ label = 'Loading…' }: LoadingStateProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={label}>
       <ActivityIndicator size="large" color={colors.primary} />
@@ -16,7 +18,7 @@ export function LoadingState({ label = 'Loading…' }: LoadingStateProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',

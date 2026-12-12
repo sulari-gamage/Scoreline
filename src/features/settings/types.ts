@@ -8,10 +8,13 @@ export interface SettingsState {
   confirmSignOut: boolean;
   /** League shown on the Home screen. */
   leagueId: LeagueId;
+  /** Use the dark colour theme. */
+  darkMode: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsState = {
   showTeamBadges: true,
   confirmSignOut: true,
   leagueId: DEFAULT_LEAGUE_ID,
+  darkMode: false,
 };

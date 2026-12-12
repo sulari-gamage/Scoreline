@@ -11,7 +11,7 @@ const settingsSlice = createSlice({
   reducers: {
     /** Changes only the settings included in the payload. */
     settingsUpdated(state, action: PayloadAction<Partial<SettingsState>>) {
-      const { showTeamBadges, confirmSignOut, leagueId } = action.payload;
+      const { showTeamBadges, confirmSignOut, leagueId, darkMode } = action.payload;
       if (showTeamBadges !== undefined) {
         state.showTeamBadges = showTeamBadges;
       }
@@ -20,6 +20,9 @@ const settingsSlice = createSlice({
       }
       if (leagueId !== undefined) {
         state.leagueId = leagueId;
+      }
+      if (darkMode !== undefined) {
+        state.darkMode = darkMode;
       }
     },
   },

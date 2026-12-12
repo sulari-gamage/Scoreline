@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { colors, typography } from '../../theme';
+import { typography, useThemedStyles, type ThemeColors } from '../../theme';
 
 interface AvatarProps {
   /** Full name, used for the initials when there is no photo. */
@@ -24,6 +24,7 @@ export function initialsFrom(name: string): string {
 
 /** A round photo of the user, or their initials when there is no photo or it fails to load. */
 export function Avatar({ name, imageUri, size = 40 }: AvatarProps) {
+  const styles = useThemedStyles(makeStyles);
   const [failed, setFailed] = useState(false);
   const radius = size / 2;
 
@@ -47,7 +48,7 @@ export function Avatar({ name, imageUri, size = 40 }: AvatarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   image: {
     backgroundColor: colors.background,
   },

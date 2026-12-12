@@ -3,9 +3,10 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { EmptyState, ErrorState, LoadingState, Screen, TextField } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import type { HomeStackScreenProps } from '../../../navigation/types';
-import { colors, spacing } from '../../../theme';
+import { spacing, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { FilterButtons } from '../components/FilterButtons';
-import { HomeHeader } from '../components/HomeHeader';
+import { AppHeader } from '../../../components/layout/AppHeader';
+import { HeaderBand } from '../../../components/layout/HeaderBand';
 import { LeagueCard } from '../components/LeagueCard';
 import { SearchResults } from '../components/SearchResults';
 import { filterBySport, HOME_FILTERS, type HomeFilter, type LeagueSummary } from '../homeFilters';
@@ -26,6 +27,8 @@ const SEARCH_DELAY_MS = 400;
  * players whose names match are shown, across all sports.
  */
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [filter, setFilter] = useState<HomeFilter>('all');
   const [query, setQuery] = useState('');
   const directory = useLeagueDirectory();
@@ -49,17 +52,19 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
 
   const header = (
     <View style={styles.header}>
-      <HomeHeader />
-      <TextField
-        label="Search leagues, teams and players"
-        value={query}
-        onChangeText={setQuery}
-        placeholder="e.g. Arsenal, LeBron or NBA"
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="search"
-        maxLength={MAX_SEARCH_LENGTH}
-      />
+      <HeaderBand>
+        <AppHeader />
+        <TextField
+          label="Search leagues, teams and players"
+          value={query}
+          onChangeText={setQuery}
+          placeholder="e.g. Arsenal, LeBron or NBA"
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          maxLength={MAX_SEARCH_LENGTH}
+        />
+      </HeaderBand>
       {!isSearching ? (
         <FilterButtons options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
       ) : null}
@@ -141,7 +146,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
   list: {
     padding: spacing.lg,
     gap: spacing.md,

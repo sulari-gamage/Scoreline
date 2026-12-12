@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { Card } from '../../../components/ui';
 import { TeamBadge } from '../../teams/components/TeamBadge';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import type { FavouriteEntry } from '../types';
 import { FavouriteButton } from './FavouriteButton';
 
@@ -14,6 +14,8 @@ interface FavouriteCardProps {
 
 /** A saved team: crest, name, league and a heart to remove it. */
 export function FavouriteCard({ entry, onPress }: FavouriteCardProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { team } = entry;
 
   return (
@@ -41,7 +43,7 @@ export function FavouriteCard({ entry, onPress }: FavouriteCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',

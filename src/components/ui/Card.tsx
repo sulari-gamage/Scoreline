@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, useThemedStyles, type ThemeColors } from '../../theme';
 
 /** Surface container with consistent padding, radius and shadow. */
 export function Card({ style, children, ...rest }: ViewProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={[styles.card, style]} {...rest}>
       {children}
@@ -11,7 +12,7 @@ export function Card({ style, children, ...rest }: ViewProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

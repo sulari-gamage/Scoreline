@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Button, Card, Screen } from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
-import { spacing } from '../../../theme';
+import { spacing, useThemedStyles, type ThemeColors } from '../../../theme';
 import { useConfirmSignOut } from '../../auth/hooks/useConfirmSignOut';
 import { selectFavouriteList } from '../../favourites/selectors';
 import type { ProfileStackScreenProps } from '../../../navigation/types';
@@ -16,6 +16,7 @@ import { selectDisplayUser } from '../selectors';
  * Settings, and sign-out.
  */
 export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) {
+  const styles = useThemedStyles(makeStyles);
   const user = useAppSelector(selectDisplayUser);
   const favourites = useAppSelector(selectFavouriteList);
   const confirmSignOut = useConfirmSignOut();
@@ -49,7 +50,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
   content: {
     gap: spacing.lg,
     paddingVertical: spacing.lg,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
+import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import type { LeagueSummary } from '../homeFilters';
 
 interface LeagueCardProps {
@@ -11,6 +11,8 @@ interface LeagueCardProps {
 
 /** One league in the list: name, sport, season and first-event date. */
 export function LeagueCard({ summary, onPress }: LeagueCardProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { league, sportName, season, firstEvent } = summary;
 
   return (
@@ -34,7 +36,7 @@ export function LeagueCard({ summary, onPress }: LeagueCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     minHeight: minTouchTarget,
     flexDirection: 'row',

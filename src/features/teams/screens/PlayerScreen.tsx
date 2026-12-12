@@ -3,7 +3,7 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { radius, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { InfoRow } from '../components/InfoRow';
 import { useGetPlayerByIdQuery } from '../teamsApi';
 import type { Player } from '../types';
@@ -63,6 +63,7 @@ interface PlayerDetailsProps {
 }
 
 function PlayerDetails({ player }: PlayerDetailsProps) {
+  const styles = useThemedStyles(makeStyles);
   const positionLine = [player.position, player.number ? `#${player.number}` : undefined]
     .filter((part): part is string => Boolean(part))
     .join(' · ');
@@ -97,6 +98,8 @@ interface PlayerPhotoProps {
 
 /** Player photo, or a neutral placeholder when there is none or it fails to load. */
 function PlayerPhoto({ uri }: PlayerPhotoProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [failed, setFailed] = useState(false);
 
   if (!uri || failed) {
@@ -117,7 +120,7 @@ function PlayerPhoto({ uri }: PlayerPhotoProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     gap: spacing.lg,
     paddingVertical: spacing.lg,

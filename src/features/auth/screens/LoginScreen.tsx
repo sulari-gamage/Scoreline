@@ -3,13 +3,14 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { AppLogo, Button, Card, Screen, TextField } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { signIn } from '../authThunks';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
 export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
+  const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
   const {
     control,
@@ -101,7 +102,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',

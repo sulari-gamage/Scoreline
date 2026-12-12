@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Card, Screen, TextField } from '../../../components/ui';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { ProfileStackScreenProps } from '../../../navigation/types';
 import { profileDetailsSaved } from '../profileSlice';
 import { editProfileSchema, type EditProfileValues } from '../schemas';
@@ -15,6 +15,7 @@ import { selectDisplayUser } from '../selectors';
  * because the demo sign-in service does not store profile changes.
  */
 export function EditProfileScreen({ navigation }: ProfileStackScreenProps<'EditProfile'>) {
+  const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectDisplayUser);
 
@@ -104,7 +105,7 @@ export function EditProfileScreen({ navigation }: ProfileStackScreenProps<'EditP
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     paddingVertical: spacing.lg,
   },

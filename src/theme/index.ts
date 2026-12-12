@@ -1,16 +1,20 @@
-import { colors } from './colors';
+import { darkColors, lightColors, type ThemeColors } from './colors';
 import { minTouchTarget, radius, spacing } from './spacing';
 import { typography } from './typography';
+import { ThemeProvider, useTheme, useThemedStyles } from './ThemeProvider';
 
-/** Single entry point for all design tokens. */
+/**
+ * Design tokens. Colours come from the active theme, so components call
+ * useTheme() or useThemedStyles() rather than importing a colour set directly.
+ */
 export const theme = {
-  colors,
+  lightColors,
+  darkColors,
   spacing,
   radius,
   typography,
   minTouchTarget,
 } as const;
 
-export type Theme = typeof theme;
-
-export { colors, minTouchTarget, radius, spacing, typography };
+export { darkColors, lightColors, minTouchTarget, radius, spacing, ThemeProvider, typography, useTheme, useThemedStyles };
+export type { ThemeColors };

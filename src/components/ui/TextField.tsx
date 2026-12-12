@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../theme';
+import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../theme';
 
 interface TextFieldProps extends TextInputProps {
   label: string;
@@ -9,6 +9,8 @@ interface TextFieldProps extends TextInputProps {
 
 /** Labelled input that shows a validation message under the field. */
 export function TextField({ label, error, ...inputProps }: TextFieldProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container}>
       <Text style={[typography.caption, styles.label]}>{label}</Text>
@@ -27,7 +29,7 @@ export function TextField({ label, error, ...inputProps }: TextFieldProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     gap: spacing.xs,
   },

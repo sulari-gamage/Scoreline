@@ -4,7 +4,7 @@ import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { AppLogo, Button, Card, Screen, TextField } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { useRegisterMutation } from '../authApi';
 import { registerSchema, type RegisterFormValues } from '../schemas';
@@ -12,6 +12,7 @@ import { registerSchema, type RegisterFormValues } from '../schemas';
 type RegisterField = keyof RegisterFormValues;
 
 export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>) {
+  const styles = useThemedStyles(makeStyles);
   const [registerUser] = useRegisterMutation();
   const {
     control,
@@ -116,7 +117,7 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',

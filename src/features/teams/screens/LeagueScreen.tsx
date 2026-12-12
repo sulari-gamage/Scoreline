@@ -3,7 +3,7 @@ import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 're
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { FilterButtons } from '../components/FilterButtons';
 import { LeagueMatches } from '../components/LeagueMatches';
 import { TeamCard } from '../components/TeamCard';
@@ -28,6 +28,7 @@ interface FactRowProps {
 
 /** One labelled fact, such as the sport or the season. */
 function FactRow({ label, value }: FactRowProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.factRow}>
       <Text style={[typography.caption, styles.factLabel]}>{label}</Text>
@@ -42,6 +43,8 @@ function FactRow({ label, value }: FactRowProps) {
  * Back navigation comes from the stack header.
  */
 export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League'>) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const league = getLeague(route.params.leagueId);
   const [section, setSection] = useState<LeagueSection>('details');
 
@@ -160,7 +163,7 @@ export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: {
     padding: spacing.lg,
     gap: spacing.md,

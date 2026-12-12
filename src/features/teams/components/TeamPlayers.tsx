@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { Card, ErrorState, LoadingState } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { Player } from '../types';
 import { useGetTeamPlayersQuery } from '../teamsApi';
 import { PlayerRow } from './PlayerRow';
@@ -18,6 +18,7 @@ interface TeamPlayersProps {
  * player request shows an error here and the rest of the team page still works.
  */
 export function TeamPlayers({ teamId, onPlayerPress }: TeamPlayersProps) {
+  const styles = useThemedStyles(makeStyles);
   const { data, isLoading, isError, error, refetch } = useGetTeamPlayersQuery(teamId);
   const players: Player[] = data ?? [];
 
@@ -66,7 +67,7 @@ function squadMeta(player: Player): string | undefined {
   return parts.length > 0 ? parts.join(' · ') : undefined;
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     gap: spacing.md,
   },

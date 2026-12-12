@@ -1,6 +1,14 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../theme';
+import {
+  minTouchTarget,
+  radius,
+  spacing,
+  typography,
+  useTheme,
+  useThemedStyles,
+  type ThemeColors,
+} from '../../theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -13,7 +21,10 @@ interface ButtonProps {
   style?: ViewStyle;
 }
 
-const variantStyles: Record<ButtonVariant, { container: ViewStyle; text: { color: string } }> = {
+type VariantPalette = Record<ButtonVariant, { container: ViewStyle; text: { color: string } }>;
+
+/** Button colours for each variant, taken from the active theme. */
+const variantStyles = (colors: ThemeColors): VariantPalette => ({
   primary: {
     container: { backgroundColor: colors.primary },
     text: { color: colors.onPrimary },
@@ -30,7 +41,7 @@ const variantStyles: Record<ButtonVariant, { container: ViewStyle; text: { color
     container: { backgroundColor: colors.danger },
     text: { color: colors.onPrimary },
   },
-};
+});
 
 /** Pressable button with variants, a loading state and a 48dp minimum touch target. */
 export function Button({
@@ -41,8 +52,10 @@ export function Button({
   disabled = false,
   style,
 }: ButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const isInactive = disabled || loading;
-  const palette = variantStyles[variant];
+  const palette = variantStyles(colors)[variant];
 
   return (
     <Pressable
@@ -68,7 +81,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
   base: {
     minHeight: minTouchTarget,
     paddingHorizontal: spacing.lg,

@@ -1,7 +1,7 @@
 import React, { type ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, spacing, typography } from '../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../theme';
 
 interface EmptyStateProps {
   icon: ComponentProps<typeof Feather>['name'];
@@ -11,6 +11,8 @@ interface EmptyStateProps {
 
 /** Shown when a list or screen has nothing to display. */
 export function EmptyState({ icon, title, message }: EmptyStateProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container} accessibilityRole="text">
       <Feather name={icon} size={40} color={colors.textMuted} />
@@ -20,7 +22,7 @@ export function EmptyState({ icon, title, message }: EmptyStateProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',

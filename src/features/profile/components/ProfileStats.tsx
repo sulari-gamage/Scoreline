@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 
 interface ProfileStatsProps {
   savedCount: number;
@@ -10,6 +10,7 @@ interface ProfileStatsProps {
 
 /** Two summary numbers: saved teams, and saved teams that have a note or photo. */
 export function ProfileStats({ savedCount, personalCount }: ProfileStatsProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Card style={styles.card}>
       <Stat value={savedCount} label="Saved teams" />
@@ -20,6 +21,7 @@ export function ProfileStats({ savedCount, personalCount }: ProfileStatsProps) {
 }
 
 function Stat({ value, label }: { value: number; label: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={[typography.title, styles.value]}>{value}</Text>
@@ -28,7 +30,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',

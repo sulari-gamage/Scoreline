@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import { colors, minTouchTarget, spacing, typography } from '../../../theme';
+import { minTouchTarget, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 
 type IconName = React.ComponentProps<typeof Feather>['name'];
 
@@ -14,6 +14,8 @@ interface MenuRowProps {
 
 /** A tappable row that opens another page, with an icon and a chevron. */
 export function MenuRow({ icon, label, description, onPress }: MenuRowProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,7 +38,7 @@ export function MenuRow({ icon, label, description, onPress }: MenuRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

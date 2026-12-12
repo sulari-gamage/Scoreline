@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { HeartIcon } from '../../../components/ui/HeartIcon';
-import { colors, minTouchTarget } from '../../../theme';
+import { minTouchTarget, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import type { Team } from '../../teams/types';
 import { useFavouriteToggle } from '../hooks/useFavouriteToggle';
 
@@ -11,6 +11,8 @@ interface FavouriteButtonProps {
 
 /** Heart button for lists. Solid blue when the team is a favourite, outline otherwise. */
 export function FavouriteButton({ team }: FavouriteButtonProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { isFavourite, toggle } = useFavouriteToggle(team);
 
   return (
@@ -29,7 +31,7 @@ export function FavouriteButton({ team }: FavouriteButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
   button: {
     minWidth: minTouchTarget,
     minHeight: minTouchTarget,

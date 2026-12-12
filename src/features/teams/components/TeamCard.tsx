@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography, useTheme, useThemedStyles, type ThemeColors } from '../../../theme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { Team } from '../types';
 import { TeamBadge } from './TeamBadge';
@@ -14,6 +14,8 @@ interface TeamCardProps {
 
 /** A team in the Home list: crest, name, a detail line and a favourite heart. */
 export const TeamCard = memo(function TeamCardView({ team, onPress }: TeamCardProps) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const subtitle = team.stadium ?? team.country ?? 'Tap to see details';
 
   return (
@@ -41,7 +43,7 @@ export const TeamCard = memo(function TeamCardView({ team, onPress }: TeamCardPr
   );
 });
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',

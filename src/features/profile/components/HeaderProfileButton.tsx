@@ -3,15 +3,21 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { Avatar } from '../../../components/ui/Avatar';
 import { useAppSelector } from '../../../store/hooks';
-import { colors, minTouchTarget, spacing, typography } from '../../../theme';
+import { minTouchTarget, spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { MainTabParamList } from '../../../navigation/types';
 import { selectDisplayUser } from '../selectors';
 
+interface HeaderProfileButtonProps {
+  /** Initials circle only, without the first name. Used in the main page header. */
+  compact?: boolean;
+}
+
 /**
  * Profile shortcut for the top-right corner of every signed-in page: the user's
- * photo or initials with their first name. Tapping it opens the Profile tab.
+ * photo or initials, with their first name unless compact. Tapping it opens the Profile tab.
  */
-export function HeaderProfileButton() {
+export function HeaderProfileButton({ compact = false }: HeaderProfileButtonProps) {
+  const styles = useThemedStyles(makeStyles);
   const user = useAppSelector(selectDisplayUser);
   const navigation = useNavigation<NavigationProp<MainTabParamList>>();
 
@@ -20,6 +26,7 @@ export function HeaderProfileButton() {
   }
 
   const name = user.firstName || user.username;
+  const fullName = `${user.firstName} ${user.lastName}`;
 
   return (
     <Pressable
@@ -27,17 +34,26 @@ export function HeaderProfileButton() {
       accessibilityLabel={`Profile: ${name}`}
       onPress={() => navigation.navigate({ name: 'ProfileTab', params: { screen: 'Profile' } })}
       hitSlop={6}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        compact ? styles.compactButton : styles.button,
+        pressed && styles.pressed,
+      ]}
     >
-      <Avatar name={`${user.firstName} ${user.lastName}`} imageUri={user.image} size={32} />
-      <Text style={[typography.caption, styles.name]} numberOfLines={1}>
-        {name}
-      </Text>
+      {compact ? (
+        <Avatar name={fullName} size={36} />
+      ) : (
+        <>
+          <Avatar name={fullName} imageUri={user.image} size={32} />
+          <Text style={[typography.caption, styles.name]} numberOfLines={1}>
+            {name}
+          </Text>
+        </>
+      )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   button: {
     minHeight: minTouchTarget,
     maxWidth: 120,
@@ -45,6 +61,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     paddingHorizontal: spacing.xs,
+  },
+  compactButton: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pressed: {
     opacity: 0.6,

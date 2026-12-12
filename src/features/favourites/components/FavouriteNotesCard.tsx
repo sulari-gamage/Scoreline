@@ -8,7 +8,7 @@ import {
   type PickPhotoResult,
 } from '../../../services/camera/photoPicker';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, minTouchTarget, radius, spacing, typography } from '../../../theme';
+import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { favouriteDetailsUpdated } from '../favouritesSlice';
 import { selectFavouriteEntry } from '../selectors';
 import { MAX_NOTE_LENGTH, noteSchema } from '../validation';
@@ -22,6 +22,7 @@ interface FavouriteNotesCardProps {
  * not a favourite, because notes are only kept for saved teams.
  */
 export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
+  const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
   const entry = useAppSelector(selectFavouriteEntry(teamId));
   const [noteDraft, setNoteDraft] = useState(entry?.note ?? '');
@@ -147,7 +148,7 @@ export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     gap: spacing.lg,
   },

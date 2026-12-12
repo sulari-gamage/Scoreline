@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useAppSelector } from '../../../store/hooks';
-import { colors, radius } from '../../../theme';
+import { radius, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { selectShowTeamBadges } from '../../settings/selectors';
 
 interface TeamBadgeProps {
@@ -15,6 +15,8 @@ interface TeamBadgeProps {
  * when there is no image, or when the image fails to load.
  */
 export function TeamBadge({ uri, size = 56 }: TeamBadgeProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const [failed, setFailed] = useState(false);
   const showBadges = useAppSelector(selectShowTeamBadges);
   const dimensions = { width: size, height: size, borderRadius: radius.md };
@@ -38,7 +40,7 @@ export function TeamBadge({ uri, size = 56 }: TeamBadgeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   placeholder: {
     backgroundColor: colors.background,
     alignItems: 'center',
