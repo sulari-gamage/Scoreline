@@ -94,7 +94,7 @@ export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
             <FavouriteNotesCard teamId={team.id} />
           </>
         ) : (
-          <TeamPlayers teamId={team.id} onPlayerPress={onPlayerPress} />
+          <TeamPlayers teamId={team.id} teamName={team.name} onPlayerPress={onPlayerPress} />
         )}
       </ScrollView>
     </Screen>

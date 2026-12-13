@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
+import { PlayerFavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { Player } from '../types';
 
 interface PlayerRowProps {
@@ -11,7 +12,7 @@ interface PlayerRowProps {
   onPress: () => void;
 }
 
-/** One player in a list: name, detail line, and a chevron. Tapping opens the player page. */
+/** One player in a list: name, detail line, a heart to save them, and a chevron. Tapping opens the player page. */
 export function PlayerRow({ player, meta, onPress }: PlayerRowProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -29,6 +30,7 @@ export function PlayerRow({ player, meta, onPress }: PlayerRowProps) {
         <Text style={[typography.body, styles.name]}>{player.name}</Text>
         {meta ? <Text style={[typography.caption, styles.meta]}>{meta}</Text> : null}
       </View>
+      <PlayerFavouriteButton player={player} />
       <Feather name="chevron-right" size={20} color={colors.textMuted} />
     </Pressable>
   );

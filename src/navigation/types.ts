@@ -17,9 +17,10 @@ export type HomeStackParamList = {
   Player: { playerId: string };
 };
 
-/** Favourites tab stack. Also opens Details and Player by ID. */
+/** Favourites tab stack. Also opens saved leagues, teams and players by ID. */
 export type FavouritesStackParamList = {
   Favourites: undefined;
+  League: { leagueId: LeagueId };
   Details: { teamId: string };
   Player: { playerId: string };
 };

@@ -1,16 +1,42 @@
 import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '../../store';
 
-const selectFavouriteItems = (state: RootState) => state.favourites.items;
+const selectFavouriteTeams = (state: RootState) => state.favourites.teams;
+const selectFavouriteLeagues = (state: RootState) => state.favourites.leagues;
+const selectFavouritePlayers = (state: RootState) => state.favourites.players;
 
-/** Favourites newest first. Memoised so lists do not re-render on unrelated changes. */
-export const selectFavouriteList = createSelector([selectFavouriteItems], (items) =>
-  Object.values(items).sort((a, b) => b.savedAt.localeCompare(a.savedAt)),
+const newestFirst = (a: { savedAt: string }, b: { savedAt: string }) => b.savedAt.localeCompare(a.savedAt);
+
+/** Saved teams newest first. Memoised so lists do not re-render on unrelated changes. */
+export const selectFavouriteList = createSelector([selectFavouriteTeams], (teams) =>
+  Object.values(teams).sort(newestFirst),
 );
 
-export const selectIsFavourite = (teamId: string) => (state: RootState) =>
-  Boolean(state.favourites.items[teamId]);
+/** Saved leagues newest first. */
+export const selectFavouriteLeagueList = createSelector([selectFavouriteLeagues], (leagues) =>
+  Object.values(leagues).sort(newestFirst),
+);
+
+/** Saved players newest first. */
+export const selectFavouritePlayerList = createSelector([selectFavouritePlayers], (players) =>
+  Object.values(players).sort(newestFirst),
+);
+
+/** Number of saved leagues, teams and players together. */
+export const selectFavouriteCount = (state: RootState) =>
+  Object.keys(state.favourites.leagues).length +
+  Object.keys(state.favourites.teams).length +
+  Object.keys(state.favourites.players).length;
+
+export const selectIsFavourite =(teamId: string) => (state: RootState) =>
+  Boolean(state.favourites.teams[teamId]);
+
+export const selectIsFavouriteLeague = (leagueId: string) => (state: RootState) =>
+  Boolean(state.favourites.leagues[leagueId]);
+
+export const selectIsFavouritePlayer = (playerId: string) => (state: RootState) =>
+  Boolean(state.favourites.players[playerId]);
 
 /** The saved entry for a team, or undefined when the team is not a favourite. */
 export const selectFavouriteEntry = (teamId: string) => (state: RootState) =>
-  state.favourites.items[teamId];
+  state.favourites.teams[teamId];

@@ -4,7 +4,7 @@ import { Button, Card, Screen } from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
 import { spacing, useThemedStyles, type ThemeColors } from '../../../theme';
 import { useConfirmSignOut } from '../../auth/hooks/useConfirmSignOut';
-import { selectFavouriteList } from '../../favourites/selectors';
+import { selectFavouriteCount, selectFavouriteList } from '../../favourites/selectors';
 import type { ProfileStackScreenProps } from '../../../navigation/types';
 import { MenuRow } from '../components/MenuRow';
 import { ProfileHeader } from '../components/ProfileHeader';
@@ -19,6 +19,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
   const styles = useThemedStyles(makeStyles);
   const user = useAppSelector(selectDisplayUser);
   const favourites = useAppSelector(selectFavouriteList);
+  const favouriteCount = useAppSelector(selectFavouriteCount);
   const confirmSignOut = useConfirmSignOut();
 
   const personalCount = favourites.filter((entry) => entry.note || entry.photoUri).length;
@@ -27,7 +28,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         <ProfileHeader user={user} />
-        <ProfileStats savedCount={favourites.length} personalCount={personalCount} />
+        <ProfileStats savedCount={favouriteCount} personalCount={personalCount} />
 
         <Card style={styles.menu}>
           <MenuRow

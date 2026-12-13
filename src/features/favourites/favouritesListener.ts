@@ -5,20 +5,33 @@ import {
   favouriteAdded,
   favouriteDetailsUpdated,
   favouriteRemoved,
+  leagueFavouriteAdded,
+  leagueFavouriteRemoved,
   notesCleared,
+  playerFavouriteAdded,
+  playerFavouriteRemoved,
 } from './favouritesSlice';
 
 /** Saves favourites to MMKV after every change. */
 export const favouritesListener = createListenerMiddleware();
 
 favouritesListener.startListening({
-  matcher: isAnyOf(favouriteAdded, favouriteRemoved, favouriteDetailsUpdated, notesCleared),
+  matcher: isAnyOf(
+    favouriteAdded,
+    favouriteRemoved,
+    leagueFavouriteAdded,
+    leagueFavouriteRemoved,
+    playerFavouriteAdded,
+    playerFavouriteRemoved,
+    favouriteDetailsUpdated,
+    notesCleared,
+  ),
   effect: (_action, listenerApi) => {
     const { favourites } = listenerApi.getState() as RootState;
     try {
-      saveFavourites(favourites.items);
+      saveFavourites(favourites);
     } catch {
-      // The in-memory list still works if the disk write fails.
+      // The in-memory lists still work if the disk write fails.
       console.warn('Favourites could not be saved to device storage.');
     }
   },

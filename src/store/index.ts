@@ -23,7 +23,7 @@ export const store = configureStore({
   },
   // Local data saved on a previous launch is loaded before the first render.
   preloadedState: {
-    favourites: { items: loadFavourites() },
+    favourites: loadFavourites(),
     profile: { overrides: loadProfileOverrides() },
     settings: loadSettings(),
   },

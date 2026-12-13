@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
+import { PlayerFavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { InfoRow } from '../components/InfoRow';
 import { PlayerHero } from '../components/PlayerHero';
 import { useGetPlayerByIdQuery, useGetTeamByIdQuery } from '../teamsApi';
@@ -75,6 +76,8 @@ function PlayerDetails({ player }: PlayerDetailsProps) {
         <PlayerHero player={player} badgeUrl={club.data?.badgeUrl} />
 
         <View style={styles.sections}>
+          <PlayerFavouriteToggle player={player} />
+
           <Card style={styles.card}>
             <InfoRow icon="shield" label="Club" value={player.team} />
             <InfoRow icon="flag" label="Nationality" value={player.nationality} />

@@ -16,6 +16,10 @@ export interface LeagueSummary {
   season?: string;
   firstEvent?: string;
   description?: string;
+  country?: string;
+  formedYear?: string;
+  badgeUrl?: string;
+  photoUrl?: string;
 }
 
 /** Joins the configured leagues with the details returned by the API. */
@@ -31,6 +35,10 @@ export function buildLeagueSummaries(
       season: match?.season,
       firstEvent: match?.firstEvent,
       description: match?.description,
+      country: match?.country,
+      formedYear: match?.formedYear,
+      badgeUrl: match?.badgeUrl,
+      photoUrl: match?.photoUrl,
     };
   });
 }

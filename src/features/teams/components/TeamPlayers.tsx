@@ -9,6 +9,8 @@ import { PlayerRow } from './PlayerRow';
 
 interface TeamPlayersProps {
   teamId: string;
+  /** The team's name. Squad lists from the API leave it out, so it is added for saved players. */
+  teamName?: string;
   /** Called with the player's ID when a squad member is tapped. */
   onPlayerPress: (playerId: string) => void;
 }
@@ -17,7 +19,7 @@ interface TeamPlayersProps {
  * The squad list for a team. It loads separately from the team, so a failed
  * player request shows an error here and the rest of the team page still works.
  */
-export function TeamPlayers({ teamId, onPlayerPress }: TeamPlayersProps) {
+export function TeamPlayers({ teamId, teamName, onPlayerPress }: TeamPlayersProps) {
   const styles = useThemedStyles(makeStyles);
   const { data, isLoading, isError, error, refetch } = useGetTeamPlayersQuery(teamId);
   const players: Player[] = data ?? [];
@@ -42,7 +44,7 @@ export function TeamPlayers({ teamId, onPlayerPress }: TeamPlayersProps) {
     return players.map((player) => (
       <PlayerRow
         key={player.id}
-        player={player}
+        player={player.team || !teamName ? player : { ...player, team: teamName }}
         meta={squadMeta(player)}
         onPress={() => onPlayerPress(player.id)}
       />

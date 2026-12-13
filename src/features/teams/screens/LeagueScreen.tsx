@@ -1,14 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
-import type { HomeStackScreenProps } from '../../../navigation/types';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
+import { LeagueFavouriteButton } from '../../favourites/components/FavouriteButton';
 import { FilterButtons } from '../components/FilterButtons';
 import { LeagueMatches } from '../components/LeagueMatches';
 import { TeamGridCard } from '../components/TeamGridCard';
 import { useLeagueDirectory } from '../hooks/useLeagueDirectory';
-import { getLeague } from '../leagues';
+import { getLeague, type LeagueId } from '../leagues';
 import { useGetLeagueTeamsQuery } from '../teamsApi';
 import type { Team } from '../types';
 
@@ -40,18 +40,25 @@ function FactRow({ label, value }: FactRowProps) {
   );
 }
 
+interface LeagueScreenProps {
+  leagueId: LeagueId;
+  /** Called with the team's ID when a team card is tapped. */
+  onTeamPress: (teamId: string) => void;
+}
+
 /**
- * League page. The Details button shows facts and the description. The Teams
- * button lists the league's registered teams; tapping one opens team details.
- * Back navigation comes from the stack header.
+ * League page. The Details button shows facts and the description, and the
+ * heart saves the league. The Teams button lists the league's registered teams;
+ * tapping one opens team details. Back navigation and the title come from the
+ * stack header.
  */
-export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League'>) {
+export function LeagueScreen({ leagueId, onTeamPress }: LeagueScreenProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { width: windowWidth } = useWindowDimensions();
   // Two cards per row inside the page padding, with one gap between them.
   const cardWidth = (windowWidth - spacing.lg * 2 - spacing.md) / GRID_COLUMNS;
-  const league = getLeague(route.params.leagueId);
+  const league = getLeague(leagueId);
   const [section, setSection] = useState<LeagueSection>('details');
 
   const directory = useLeagueDirectory();
@@ -59,11 +66,6 @@ export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League
 
   const teamsQuery = useGetLeagueTeamsQuery(league.apiName, { skip: section !== 'teams' });
   const teams = useMemo(() => teamsQuery.data ?? [], [teamsQuery.data]);
-
-  // Show the league name in the header once the page knows it.
-  useEffect(() => {
-    navigation.setOptions({ title: league.name });
-  }, [navigation, league.name]);
 
   if (directory.isLoading) {
     return (
@@ -88,11 +90,14 @@ export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League
 
   const header = (
     <View style={styles.header}>
-      <View style={styles.hero}>
-        <Text style={[typography.title, styles.name]}>{league.name}</Text>
-        <Text style={[typography.caption, styles.meta]}>
-          {summary.season ? `${summary.sportName} · Season ${summary.season}` : summary.sportName}
-        </Text>
+      <View style={styles.heroRow}>
+        <View style={styles.hero}>
+          <Text style={[typography.title, styles.name]}>{league.name}</Text>
+          <Text style={[typography.caption, styles.meta]}>
+            {summary.season ? `${summary.sportName} · Season ${summary.season}` : summary.sportName}
+          </Text>
+        </View>
+        <LeagueFavouriteButton league={league} />
       </View>
       <FilterButtons options={SECTION_OPTIONS} selected={section} onSelect={setSection} />
       {section === 'teams' && !teamsQuery.isLoading && !teamsQuery.isError ? (
@@ -157,7 +162,7 @@ export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League
           <TeamGridCard
             team={item}
             width={cardWidth}
-            onPress={() => navigation.navigate('Details', { teamId: item.id })}
+            onPress={() => onTeamPress(item.id)}
           />
         )}
         ListEmptyComponent={<View style={styles.emptyWrapper}>{teamStatus}</View>}
@@ -185,7 +190,13 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.sm,
   },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   hero: {
+    flex: 1,
     gap: spacing.xs,
   },
   name: {

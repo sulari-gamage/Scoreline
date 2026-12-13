@@ -12,7 +12,7 @@ export const lightColors = {
   danger: '#B91C1C',
   success: '#15803D',
   /** Event cards: a slightly lighter blue than the header band, so the two read as separate blocks. */
-  banner: '#4A7FEF',
+  banner: '#6694F3',
   onBanner: '#FFFFFF',
 } as const;
 

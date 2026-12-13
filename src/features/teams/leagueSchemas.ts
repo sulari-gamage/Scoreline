@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cleanText } from '../../utils/text';
+import { isHttpsUrl } from '../../utils/url';
 
 /** League details the app uses, read from TheSportsDB's league lookup. */
 export interface LeagueDetails {
@@ -12,6 +13,13 @@ export interface LeagueDetails {
   /** Date of the league's first event, as YYYY-MM-DD. */
   firstEvent?: string;
   description?: string;
+  country?: string;
+  /** Year the league was founded, e.g. "1992". */
+  formedYear?: string;
+  /** League badge image (HTTPS only). */
+  badgeUrl?: string;
+  /** A wide photo of the league in action (HTTPS only). */
+  photoUrl?: string;
 }
 
 const rawLeagueSchema = z.object({
@@ -21,7 +29,13 @@ const rawLeagueSchema = z.object({
   strCurrentSeason: z.string().nullish(),
   dateFirstEvent: z.string().nullish(),
   strDescriptionEN: z.string().nullish(),
+  strCountry: z.string().nullish(),
+  intFormedYear: z.string().nullish(),
+  strBadge: z.string().nullish(),
+  strFanart1: z.string().nullish(),
 });
+
+const YEAR_PATTERN = /^\d{4}$/;
 
 const envelopeSchema = z.object({
   leagues: z.array(z.unknown()).nullish(),
@@ -46,6 +60,7 @@ export function parseLeagueDetails(payload: unknown): LeagueDetails | null {
     }
     const raw = parsed.data;
     const date = cleanText(raw.dateFirstEvent);
+    const formedYear = cleanText(raw.intFormedYear);
     return {
       id: raw.idLeague,
       name: cleanText(raw.strLeague),
@@ -53,6 +68,10 @@ export function parseLeagueDetails(payload: unknown): LeagueDetails | null {
       season: cleanText(raw.strCurrentSeason),
       firstEvent: date && ISO_DATE_PATTERN.test(date) ? date : undefined,
       description: cleanText(raw.strDescriptionEN),
+      country: cleanText(raw.strCountry),
+      formedYear: formedYear && YEAR_PATTERN.test(formedYear) ? formedYear : undefined,
+      badgeUrl: isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined,
+      photoUrl: isHttpsUrl(raw.strFanart1) ? raw.strFanart1 : undefined,
     };
   }
 

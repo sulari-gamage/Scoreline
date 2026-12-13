@@ -6,6 +6,7 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { HeaderProfileButton } from '../features/profile/components/HeaderProfileButton';
 import { DetailsScreen } from '../features/teams/screens/DetailsScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
+import { getLeague } from '../features/teams/leagues';
 import { LeagueScreen } from '../features/teams/screens/LeagueScreen';
 import { PlayerScreen } from '../features/teams/screens/PlayerScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
@@ -66,6 +67,11 @@ function useStackScreenOptions() {
   );
 }
 
+/** The league page's header shows the league's name. */
+const leagueScreenOptions = ({ route }: { route: { params: { leagueId: string } } }) => ({
+  title: getLeague(route.params.leagueId).name,
+});
+
 function HomeStackNavigator() {
   const screenOptions = useStackScreenOptions();
   return (
@@ -75,7 +81,14 @@ function HomeStackNavigator() {
         component={HomeScreen}
         options={{ headerShown: false }}
       />
-      <HomeStack.Screen name="League" component={LeagueScreen} options={{ title: 'League' }} />
+      <HomeStack.Screen name="League" options={leagueScreenOptions}>
+        {({ route, navigation }) => (
+          <LeagueScreen
+            leagueId={route.params.leagueId}
+            onTeamPress={(teamId) => navigation.navigate('Details', { teamId })}
+          />
+        )}
+      </HomeStack.Screen>
       <HomeStack.Screen name="Details" options={{ title: 'Team details' }}>
         {({ route, navigation }) => (
           <DetailsScreen
@@ -100,6 +113,14 @@ function FavouritesStackNavigator() {
         component={FavouritesScreen}
         options={mainPageHeaderOptions}
       />
+      <FavouritesStack.Screen name="League" options={leagueScreenOptions}>
+        {({ route, navigation }) => (
+          <LeagueScreen
+            leagueId={route.params.leagueId}
+            onTeamPress={(teamId) => navigation.navigate('Details', { teamId })}
+          />
+        )}
+      </FavouritesStack.Screen>
       <FavouritesStack.Screen name="Details" options={{ title: 'Team details' }}>
         {({ route, navigation }) => (
           <DetailsScreen

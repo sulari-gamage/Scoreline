@@ -1,11 +1,22 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { LeagueId } from '../teams/leagues';
 import type { Team } from '../teams/types';
-import type { FavouritesState } from './types';
+import type { FavouritesState, SavedPlayer } from './types';
 
-const initialState: FavouritesState = { items: {} };
+export const emptyFavourites: FavouritesState = { teams: {}, leagues: {}, players: {} };
 
 export interface FavouriteAddedPayload {
   team: Team;
+  savedAt: string;
+}
+
+export interface LeagueFavouriteAddedPayload {
+  leagueId: LeagueId;
+  savedAt: string;
+}
+
+export interface PlayerFavouriteAddedPayload {
+  player: SavedPlayer;
   savedAt: string;
 }
 
@@ -20,28 +31,51 @@ export interface FavouriteDetailsPayload {
 }
 
 /**
- * Favourites state. Pure logic only. Saving to storage is handled by a listener,
- * so this slice can be tested without native modules.
+ * Favourites state: saved teams, leagues and players, each in its own list.
+ * Pure logic only. Saving to storage is handled by a listener, so this slice
+ * can be tested without native modules.
  */
 const favouritesSlice = createSlice({
   name: 'favourites',
-  initialState,
+  initialState: emptyFavourites,
   reducers: {
     favouriteAdded(state, action: PayloadAction<FavouriteAddedPayload>) {
       const { team, savedAt } = action.payload;
-      if (!state.items[team.id]) {
-        state.items[team.id] = { team, savedAt };
+      if (!state.teams[team.id]) {
+        state.teams[team.id] = { team, savedAt };
       }
     },
 
     favouriteRemoved(state, action: PayloadAction<string>) {
-      delete state.items[action.payload];
+      delete state.teams[action.payload];
+    },
+
+    leagueFavouriteAdded(state, action: PayloadAction<LeagueFavouriteAddedPayload>) {
+      const { leagueId, savedAt } = action.payload;
+      if (!state.leagues[leagueId]) {
+        state.leagues[leagueId] = { leagueId, savedAt };
+      }
+    },
+
+    leagueFavouriteRemoved(state, action: PayloadAction<LeagueId>) {
+      delete state.leagues[action.payload];
+    },
+
+    playerFavouriteAdded(state, action: PayloadAction<PlayerFavouriteAddedPayload>) {
+      const { player, savedAt } = action.payload;
+      if (!state.players[player.id]) {
+        state.players[player.id] = { player, savedAt };
+      }
+    },
+
+    playerFavouriteRemoved(state, action: PayloadAction<string>) {
+      delete state.players[action.payload];
     },
 
     /** Updates the note or photo of a saved team. Unknown teams are ignored. */
     favouriteDetailsUpdated(state, action: PayloadAction<FavouriteDetailsPayload>) {
       const { teamId, note, photoUri } = action.payload;
-      const entry = state.items[teamId];
+      const entry = state.teams[teamId];
       if (!entry) {
         return;
       }
@@ -65,7 +99,7 @@ const favouritesSlice = createSlice({
 
     /** Removes every note and photo but keeps the saved teams. */
     notesCleared(state) {
-      for (const entry of Object.values(state.items)) {
+      for (const entry of Object.values(state.teams)) {
         delete entry.note;
         delete entry.photoUri;
       }
@@ -74,5 +108,13 @@ const favouritesSlice = createSlice({
 });
 
 export const favouritesReducer = favouritesSlice.reducer;
-export const { favouriteAdded, favouriteRemoved, favouriteDetailsUpdated, notesCleared } =
-  favouritesSlice.actions;
+export const {
+  favouriteAdded,
+  favouriteRemoved,
+  leagueFavouriteAdded,
+  leagueFavouriteRemoved,
+  playerFavouriteAdded,
+  playerFavouriteRemoved,
+  favouriteDetailsUpdated,
+  notesCleared,
+} = favouritesSlice.actions;

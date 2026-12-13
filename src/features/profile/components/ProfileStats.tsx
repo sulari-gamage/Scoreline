@@ -8,12 +8,12 @@ interface ProfileStatsProps {
   personalCount: number;
 }
 
-/** Two summary numbers: saved teams, and saved teams that have a note or photo. */
+/** Two summary numbers: all favourites (leagues, teams and players), and saved teams that have a note or photo. */
 export function ProfileStats({ savedCount, personalCount }: ProfileStatsProps) {
   const styles = useThemedStyles(makeStyles);
   return (
     <Card style={styles.card}>
-      <Stat value={savedCount} label="Saved teams" />
+      <Stat value={savedCount} label="Favourites" />
       <View style={styles.divider} />
       <Stat value={personalCount} label="With notes or photos" />
     </Card>

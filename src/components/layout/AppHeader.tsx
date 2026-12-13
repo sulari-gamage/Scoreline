@@ -33,11 +33,11 @@ export function AppHeader({ onBand = false, greeting = false }: AppHeaderProps) 
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
-        <AppLogo size={LOGO_SIZE} />
+        <AppLogo size={LOGO_SIZE} frameless={onBand} />
         {greeting ? (
           <View style={styles.textBlock}>
             <Text
-              style={[typography.title, onBand ? styles.onBand : styles.appName]}
+              style={[styles.greeting, onBand ? styles.onBand : styles.appName]}
               numberOfLines={1}
               accessibilityRole="header"
             >
@@ -76,6 +76,12 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   onBand: {
     color: colors.onPrimary,
+  },
+  /** "Hello, name": bold like a title, a little smaller so it sits well beside the buttons. */
+  greeting: {
+    ...typography.title,
+    fontSize: 21,
+    lineHeight: 26,
   },
   taglineOnBand: {
     color: colors.onPrimary,

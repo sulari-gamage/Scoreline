@@ -1,3 +1,4 @@
+import type { LeagueId } from '../teams/leagues';
 import type { Team } from '../teams/types';
 
 /** A team the user saved. */
@@ -11,7 +12,35 @@ export interface FavouriteEntry {
   photoUri?: string;
 }
 
-export interface FavouritesState {
-  /** Keyed by team ID for fast lookups. */
-  items: Record<string, FavouriteEntry>;
+/** A league the user saved. Names and sports come from the app's league list, so only the ID is kept. */
+export interface FavouriteLeague {
+  leagueId: LeagueId;
+  savedAt: string;
 }
+
+/** The player details kept with a saved player, enough to show the list without a network request. */
+export interface SavedPlayer {
+  id: string;
+  name: string;
+  team?: string;
+  position?: string;
+  imageUrl?: string;
+}
+
+/** A player the user saved. */
+export interface FavouritePlayer {
+  player: SavedPlayer;
+  savedAt: string;
+}
+
+export interface FavouritesState {
+  /** Saved teams, keyed by team ID for fast lookups. */
+  teams: Record<string, FavouriteEntry>;
+  /** Saved leagues, keyed by league ID. */
+  leagues: Record<string, FavouriteLeague>;
+  /** Saved players, keyed by player ID. */
+  players: Record<string, FavouritePlayer>;
+}
+
+/** The three kinds of favourite, matching the buttons on the Favourites page. */
+export type FavouriteKind = 'leagues' | 'teams' | 'players';

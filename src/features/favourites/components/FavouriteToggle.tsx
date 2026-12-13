@@ -1,21 +1,32 @@
 import React from 'react';
 import { Button } from '../../../components/ui';
-import type { Team } from '../../teams/types';
-import { useFavouriteToggle } from '../hooks/useFavouriteToggle';
+import type { Player, Team } from '../../teams/types';
+import { useFavouriteToggle, usePlayerFavouriteToggle } from '../hooks/useFavouriteToggle';
 
-interface FavouriteToggleProps {
-  team: Team;
+interface FavouriteToggleButtonProps {
+  isFavourite: boolean;
+  onToggle: () => void;
 }
 
-/** Full-width button on Details that adds or removes the team from favourites. */
-export function FavouriteToggle({ team }: FavouriteToggleProps) {
-  const { isFavourite, toggle } = useFavouriteToggle(team);
-
+/** Full-width button that adds or removes a favourite. */
+function FavouriteToggleButton({ isFavourite, onToggle }: FavouriteToggleButtonProps) {
   return (
     <Button
       title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
       variant={isFavourite ? 'secondary' : 'primary'}
-      onPress={toggle}
+      onPress={onToggle}
     />
   );
+}
+
+/** Button on the team page that adds or removes the team from favourites. */
+export function FavouriteToggle({ team }: { team: Team }) {
+  const { isFavourite, toggle } = useFavouriteToggle(team);
+  return <FavouriteToggleButton isFavourite={isFavourite} onToggle={toggle} />;
+}
+
+/** Button on the player page that adds or removes the player from favourites. */
+export function PlayerFavouriteToggle({ player }: { player: Player }) {
+  const { isFavourite, toggle } = usePlayerFavouriteToggle(player);
+  return <FavouriteToggleButton isFavourite={isFavourite} onToggle={toggle} />;
 }

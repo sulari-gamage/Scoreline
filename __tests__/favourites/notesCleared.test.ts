@@ -10,7 +10,7 @@ const SAVED_AT = '2026-12-12T10:00:00.000Z';
 
 describe('notesCleared', () => {
   it('removes every note and photo but keeps the saved teams', () => {
-    let state: FavouritesState = { items: {} };
+    let state: FavouritesState = { teams: {}, leagues: {}, players: {} };
     state = favouritesReducer(
       state,
       favouriteAdded({ team: { id: '1', name: 'Arsenal', league: 'EPL' }, savedAt: SAVED_AT }),
@@ -26,9 +26,9 @@ describe('notesCleared', () => {
 
     const cleared = favouritesReducer(state, notesCleared());
 
-    expect(Object.keys(cleared.items).sort()).toEqual(['1', '2']);
-    expect(cleared.items['1'].note).toBeUndefined();
-    expect(cleared.items['1'].photoUri).toBeUndefined();
-    expect(cleared.items['2'].team.name).toBe('Chelsea');
+    expect(Object.keys(cleared.teams).sort()).toEqual(['1', '2']);
+    expect(cleared.teams['1'].note).toBeUndefined();
+    expect(cleared.teams['1'].photoUri).toBeUndefined();
+    expect(cleared.teams['2'].team.name).toBe('Chelsea');
   });
 });
