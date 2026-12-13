@@ -2,34 +2,53 @@ import { parseLeagueDetails, toYoutubeUrl } from '../../src/features/teams/leagu
 import {
   buildLeagueSummaries,
   filterBySport,
-  sortNewestFirst,
+  seasonYears,
+  sortNewestSeasonFirst,
   type LeagueSummary,
 } from '../../src/features/teams/homeFilters';
 import { LEAGUE_LIST, LEAGUES } from '../../src/features/teams/leagues';
 
-function summary(id: keyof typeof LEAGUES, firstEvent?: string): LeagueSummary {
+function summary(id: keyof typeof LEAGUES, season?: string): LeagueSummary {
   return {
     league: LEAGUES[id],
     sportName: id === 'nba' ? 'Basketball' : id === 'ipl' ? 'Cricket' : 'Football',
-    firstEvent,
+    season,
   };
 }
 
-describe('sortNewestFirst', () => {
-  it('puts the newest first-event date at the top', () => {
-    const sorted = sortNewestFirst([
-      summary('premier-league', '1992-08-15'),
-      summary('ipl', '2010-03-12'),
-      summary('nba', '1960-10-19'),
-    ]);
-
-    expect(sorted.map((item) => item.league.id)).toEqual(['ipl', 'premier-league', 'nba']);
+describe('seasonYears', () => {
+  it('reads single years, year ranges and short end years', () => {
+    expect(seasonYears('2026')).toEqual({ start: 2026, end: 2026 });
+    expect(seasonYears('2026-2027')).toEqual({ start: 2026, end: 2027 });
+    expect(seasonYears('2099/00')).toEqual({ start: 2099, end: 2100 });
+    expect(seasonYears('2025/26')).toEqual({ start: 2025, end: 2026 });
   });
 
-  it('places leagues without a date last', () => {
-    const sorted = sortNewestFirst([summary('nba'), summary('ipl', '2010-03-12')]);
+  it('ignores missing or unrecognised labels', () => {
+    expect(seasonYears(undefined)).toBeUndefined();
+    expect(seasonYears('Season one')).toBeUndefined();
+  });
+});
 
-    expect(sorted.map((item) => item.league.id)).toEqual(['ipl', 'nba']);
+describe('sortNewestSeasonFirst', () => {
+  it('puts the newest season at the top, ranges before single years', () => {
+    const sorted = sortNewestSeasonFirst([
+      summary('bwf-world-tour', '2025'),
+      summary('ipl', '2026'),
+      summary('premier-league', '2026-2027'),
+    ]);
+
+    expect(sorted.map((item) => item.league.id)).toEqual(['premier-league', 'ipl', 'bwf-world-tour']);
+  });
+
+  it('keeps alphabetical order for the same season and places unknown seasons last', () => {
+    const sorted = sortNewestSeasonFirst([
+      summary('premiership-rugby'),
+      summary('premier-league', '2026-2027'),
+      summary('nba', '2026-2027'),
+    ]);
+
+    expect(sorted.map((item) => item.league.id)).toEqual(['nba', 'premier-league', 'premiership-rugby']);
   });
 });
 

@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { REQUEST_TIMEOUT_MS, SPORTS_API_BASE_URL } from '../../config/env';
+import { withRetry } from '../../services/api/retryBaseQuery';
 import { parseLeagueDetails, type LeagueDetails } from './leagueSchemas';
 import { parseMatches } from './matchSchemas';
 import { parsePlayers, parseSinglePlayer } from './playerSchemas';
@@ -7,14 +8,20 @@ import { parseLeagueTable } from './standingsSchemas';
 import { parseTeams } from './schemas';
 import type { LeagueTable, Match, Player, Team } from './types';
 
-/** Public sports data. Requests carry no credentials. */
+/**
+ * Public sports data. Requests carry no credentials. The free API key allows
+ * only a few requests a minute, so refused or dropped requests are retried
+ * after a short wait.
+ */
 export const teamsApi = createApi({
   reducerPath: 'teamsApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: SPORTS_API_BASE_URL,
-    timeout: REQUEST_TIMEOUT_MS,
-    headers: { accept: 'application/json' },
-  }),
+  baseQuery: withRetry(
+    fetchBaseQuery({
+      baseUrl: SPORTS_API_BASE_URL,
+      timeout: REQUEST_TIMEOUT_MS,
+      headers: { accept: 'application/json' },
+    }),
+  ),
   endpoints: (builder) => ({
     getLeagueTeams: builder.query<Team[], string>({
       query: (league) => ({
@@ -88,10 +95,6 @@ export const teamsApi = createApi({
       transformResponse: (response: unknown) => parsePlayers(response),
     }),
     /**
-     * Looks up several leagues by ID. Any failed request fails the whole query,
-     * so the screen never shows a partial list without saying so.
-     */
-    /**
      * Next fixtures for several leagues, combined. Unlike the directory, a league
      * that fails is left out rather than failing everything: the banner is extra
      * information, so a partial result is still useful.
@@ -109,17 +112,26 @@ export const teamsApi = createApi({
         };
       },
     }),
+    /**
+     * Looks up several leagues by ID. A league whose request still fails after
+     * retrying is left without details (the screen shows it with "Not
+     * available"), so one refused request no longer hides every league. Only
+     * when every request fails is the whole query an error.
+     */
     getLeagueDirectory: builder.query<LeagueDetails[], readonly string[]>({
       async queryFn(leagueIds, _api, _extra, baseQuery) {
         const responses = await Promise.all(
           leagueIds.map((id) => baseQuery({ url: '/lookupleague.php', params: { id } })),
         );
-        const failure = responses.find((response) => response.error);
-        if (failure?.error) {
-          return { error: failure.error };
+        const firstError = responses[0]?.error;
+        if (firstError && responses.every((response) => response.error)) {
+          return { error: firstError };
         }
         return {
           data: responses.flatMap((response) => {
+            if (response.error) {
+              return [];
+            }
             const details = parseLeagueDetails(response.data);
             return details ? [details] : [];
           }),

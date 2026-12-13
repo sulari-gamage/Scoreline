@@ -45,20 +45,48 @@ export function buildLeagueSummaries(
   });
 }
 
+/** "2026", "2026-2027", "2026/27" and similar season labels. */
+const SEASON_PATTERN = /^(\d{4})(?:\s*[-/]\s*(\d{4}|\d{2}))?$/;
+
 /**
- * Sorts by first-event date, newest first. Leagues without a date go last.
- * Leagues with the same date (or none) keep alphabetical order by name.
+ * Reads the start and end year of a season label. A single year starts and
+ * ends in that year; a two-digit end year gets its century from the start year.
+ * Returns undefined for a missing or unrecognised label.
  */
-export function sortNewestFirst(items: readonly LeagueSummary[]): LeagueSummary[] {
+export function seasonYears(season: string | undefined): { start: number; end: number } | undefined {
+  const match = season?.trim().match(SEASON_PATTERN);
+  if (!match) {
+    return undefined;
+  }
+  const startYear = Number(match[1]);
+  if (!match[2]) {
+    return { start: startYear, end: startYear };
+  }
+  if (match[2].length === 4) {
+    return { start: startYear, end: Number(match[2]) };
+  }
+  // Short end year: same century as the start, or the next one for "2099/00".
+  const sameCentury = Math.floor(startYear / 100) * 100 + Number(match[2]);
+  return { start: startYear, end: sameCentury < startYear ? sameCentury + 100 : sameCentury };
+}
+
+/**
+ * Sorts by current season, newest first: the later start year wins, then the
+ * later end year, so "2026-2027" comes before "2026" and "2026" before "2025".
+ * Leagues without a readable season go last. Ties keep alphabetical order.
+ */
+export function sortNewestSeasonFirst(items: readonly LeagueSummary[]): LeagueSummary[] {
   return [...items].sort((a, b) => {
-    if (a.firstEvent && b.firstEvent && a.firstEvent !== b.firstEvent) {
-      // ISO dates (YYYY-MM-DD) sort correctly as text.
-      return b.firstEvent.localeCompare(a.firstEvent);
-    }
-    if (a.firstEvent && !b.firstEvent) {
+    const aYears = seasonYears(a.season);
+    const bYears = seasonYears(b.season);
+    if (aYears && bYears) {
+      const difference = bYears.start - aYears.start || bYears.end - aYears.end;
+      if (difference !== 0) {
+        return difference;
+      }
+    } else if (aYears) {
       return -1;
-    }
-    if (!a.firstEvent && b.firstEvent) {
+    } else if (bYears) {
       return 1;
     }
     return a.league.name.localeCompare(b.league.name);

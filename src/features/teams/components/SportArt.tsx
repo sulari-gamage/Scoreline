@@ -143,6 +143,109 @@ function CricketBall() {
   );
 }
 
+/** Rugby: a leather oval ball, tilted, with its seams and laces. */
+function RugbyBall() {
+  const laces = [41, 46, 51, 56, 61];
+  return (
+    <>
+      <Defs>
+        <RadialGradient id="rb-body" cx="40%" cy="35%" r="70%">
+          <Stop offset="0" stopColor={c.rugbyLight} />
+          <Stop offset="0.6" stopColor={c.rugby} />
+          <Stop offset="1" stopColor={c.rugbyDark} />
+        </RadialGradient>
+        <RadialGradient id="rb-shade" cx="40%" cy="35%" r="65%">
+          <Stop offset="0.55" stopColor={c.shadow} stopOpacity={0} />
+          <Stop offset="1" stopColor={c.shadow} stopOpacity={0.4} />
+        </RadialGradient>
+      </Defs>
+      <GroundShadow width={30} />
+      <G transform="rotate(-30 50 46)">
+        <Ellipse cx={CENTRE_X} cy={CENTRE_Y} rx={42} ry={26} fill="url(#rb-body)" />
+        <G stroke={c.rugbyDark} strokeWidth={1.5} fill="none" opacity={0.7}>
+          <Path d="M9,46 Q50,28 91,46" />
+          <Path d="M9,46 Q50,64 91,46" />
+        </G>
+        <Path d="M40,37.6 L62,37.6" stroke={c.kitWhite} strokeWidth={1.5} />
+        {laces.map((x) => (
+          <Path key={x} d={`M${x},34.5 L${x},40.5`} stroke={c.kitWhite} strokeWidth={2.2} strokeLinecap="round" />
+        ))}
+        <Ellipse cx={CENTRE_X} cy={CENTRE_Y} rx={42} ry={26} fill="url(#rb-shade)" />
+        <Ellipse cx={34} cy={34} rx={12} ry={5} fill={c.highlight} opacity={0.4} />
+      </G>
+    </>
+  );
+}
+
+/** Volleyball: a white ball with curved yellow and blue panels. */
+function Volleyball() {
+  return (
+    <>
+      <Defs>
+        <RadialGradient id="vb-body" cx="40%" cy="35%" r="70%">
+          <Stop offset="0" stopColor={c.leatherLight} />
+          <Stop offset="0.7" stopColor={c.leather} />
+          <Stop offset="1" stopColor={c.leatherShade} />
+        </RadialGradient>
+        <ClipPath id="vb-clip">
+          <Circle cx={CENTRE_X} cy={CENTRE_Y} r={BALL_RADIUS} />
+        </ClipPath>
+      </Defs>
+      <GroundShadow />
+      <Circle cx={CENTRE_X} cy={CENTRE_Y} r={BALL_RADIUS} fill="url(#vb-body)" />
+      <G clipPath="url(#vb-clip)">
+        <Path d="M8,30 C34,20 62,26 84,10 L92,22 C68,40 38,34 10,44 Z" fill={c.volleyYellow} />
+        <Path d="M10,58 C38,48 66,54 92,38 L92,52 C68,68 40,62 12,72 Z" fill={c.volleyBlue} />
+        <Path d="M20,82 C42,74 66,78 90,64 L84,80 C62,92 40,90 24,92 Z" fill={c.volleyYellow} />
+        <G stroke={c.leatherShade} strokeWidth={1.2} fill="none">
+          <Path d="M50,8 C38,30 40,62 54,86" />
+          <Path d="M10,44 C38,34 68,40 92,22" />
+          <Path d="M12,72 C40,62 68,68 92,52" />
+        </G>
+      </G>
+      <SphereShading id="vb" />
+    </>
+  );
+}
+
+/** Badminton: a shuttlecock with a feather skirt, red bands and a cork base. */
+function Shuttlecock() {
+  const ribs = Array.from({ length: 8 }, (_, i) => i / 7);
+  // Half-width of the skirt at height y: 12 at the base (y 62), 28 at the rim (y 14).
+  const halfWidth = (y: number) => 12 + ((62 - y) / 48) * 16;
+  return (
+    <>
+      <Defs>
+        <LinearGradient id="sc-feather" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor={c.leatherShade} />
+          <Stop offset="0.35" stopColor={c.leatherLight} />
+          <Stop offset="1" stopColor={c.leather} />
+        </LinearGradient>
+        <RadialGradient id="sc-cork" cx="40%" cy="30%" r="80%">
+          <Stop offset="0" stopColor={c.cork} />
+          <Stop offset="1" stopColor={c.corkShade} />
+        </RadialGradient>
+      </Defs>
+      <GroundShadow width={20} />
+      <G transform="rotate(-25 50 50)">
+        <Path d="M38,62 L22,14 L78,14 L62,62 Z" fill="url(#sc-feather)" />
+        <G stroke={c.leatherShade} strokeWidth={1}>
+          {ribs.map((t) => (
+            <Path key={t} d={`M${38 + t * 24},62 L${22 + t * 56},14`} />
+          ))}
+        </G>
+        <Ellipse cx={50} cy={14} rx={28} ry={4} fill={c.leatherLight} stroke={c.leatherShade} strokeWidth={1} />
+        {[30, 44].map((y) => (
+          <Path key={y} d={`M${50 - halfWidth(y)},${y} L${50 + halfWidth(y)},${y}`} stroke={c.red} strokeWidth={2.5} />
+        ))}
+        <Rect x={37} y={60} width={26} height={6} rx={1.5} fill={c.red} />
+        <Path d="M38,66 L62,66 Q62,86 50,86 Q38,86 38,66 Z" fill="url(#sc-cork)" />
+        <Ellipse cx={45} cy={72} rx={3} ry={5} fill={c.highlight} opacity={0.45} />
+      </G>
+    </>
+  );
+}
+
 /** "All" sports: a gold trophy. */
 function Trophy() {
   return (
@@ -188,6 +291,9 @@ export function SportArt({ sport, size }: SportArtProps) {
       {sport === 'football' ? <Football /> : null}
       {sport === 'basketball' ? <Basketball /> : null}
       {sport === 'cricket' ? <CricketBall /> : null}
+      {sport === 'rugby' ? <RugbyBall /> : null}
+      {sport === 'volleyball' ? <Volleyball /> : null}
+      {sport === 'badminton' ? <Shuttlecock /> : null}
       {sport === 'all' ? <Trophy /> : null}
     </Svg>
   );

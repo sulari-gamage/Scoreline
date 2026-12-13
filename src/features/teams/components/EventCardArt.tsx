@@ -46,6 +46,9 @@ export function EventCardArt({ sportId }: EventCardArtProps) {
           {sportId === 'basketball' ? <BasketballPlayer /> : null}
           {sportId === 'cricket' ? <Cricketer /> : null}
           {sportId === 'football' ? <Footballer /> : null}
+          {sportId === 'rugby' ? <RugbyPlayer /> : null}
+          {sportId === 'volleyball' ? <VolleyballPlayer /> : null}
+          {sportId === 'badminton' ? <BadmintonPlayer /> : null}
         </Svg>
       ) : null}
     </View>
@@ -221,6 +224,146 @@ function Cricketer() {
       {/* Ball */}
       <Circle cx={294} cy={136} r={6} fill={c.red} />
       <Path d="M289,133 Q294,136 299,139" stroke={c.stitch} strokeWidth={1.1} fill="none" />
+    </G>
+  );
+}
+
+/** Rugby: a boy in a red hooped shirt running with the ball tucked under his arm. */
+function RugbyPlayer() {
+  return (
+    <G transform="translate(-8,0)">
+      {/* Far side: arm pumping back and the trailing leg */}
+      <Segment points="361,51 374,62 383,55" color={c.skinShade} width={6} />
+      <Segment points="361,51 368,57" color={c.kitRedShade} width={9} />
+      <Segment points="359,95 370,113" color={c.skinShade} width={9} />
+      <Segment points="370,113 384,128" color={c.kitRedShade} width={8} />
+      <Boot x={389} y={132} angle={35} />
+
+      {/* Shirt with shaded side and white hoops */}
+      <Path d="M338,48 Q350,42 363,49 L364,81 L340,81 Z" fill={c.kitRed} />
+      <Path d="M355,45 Q360,46 363,49 L364,81 L357,81 Z" fill={c.kitRedShade} />
+      <G stroke={c.kitWhite} strokeWidth={3.5}>
+        <Line x1={339} y1={61} x2={363.5} y2={61} />
+        <Line x1={339.5} y1={72} x2={364} y2={72} />
+      </G>
+      {/* Shorts */}
+      <Path d="M339,79 L365,79 L368,97 L354,99 L352,91 L346,100 L335,97 Z" fill={c.kitBlack} />
+
+      {/* Head */}
+      <Segment points="352,39 350,45" color={c.skin} width={6} />
+      <Circle cx={351} cy={30} r={10.5} fill={c.skin} />
+      <Path d="M340,29 Q339,16 352,16 Q365,16 363,31 Q362,36 359,38 L358,29 Q352,24 345,26 Z" fill={c.hair} />
+      <Circle cx={357} cy={32} r={2.5} fill={c.skinShade} />
+      <Circle cx={344.5} cy={30} r={1.3} fill={c.eye} />
+
+      {/* Near leg driving forward with the knee up */}
+      <Segment points="346,95 331,106" color={c.skin} width={9} />
+      <Segment points="331,106 325,126" color={c.kitRed} width={8} />
+      <Boot x={320} y={130} angle={-15} />
+
+      {/* Ball held against the chest, with the near arm wrapped over it */}
+      <G transform="translate(339,66) rotate(-25)">
+        <Ellipse cx={0} cy={0} rx={14} ry={8.5} fill={c.rugby} />
+        <Path d="M-13,0 Q0,-6 13,0" stroke={c.rugbyDark} strokeWidth={1} fill="none" />
+        <Path d="M-4,-3.6 L4,-3.6 M-3,-5.5 L-3,-1.8 M0,-5.8 L0,-2 M3,-5.5 L3,-1.8" stroke={c.kitWhite} strokeWidth={1} />
+      </G>
+      <Segment points="341,51 335,62 346,71" color={c.skin} width={6} />
+      <Segment points="341,51 337,58" color={c.kitRed} width={9} />
+    </G>
+  );
+}
+
+/** Volleyball: a boy in a teal kit leaping to spike the ball. */
+function VolleyballPlayer() {
+  return (
+    <G transform="translate(-8,4)">
+      {/* Far side: arm out behind and the trailing leg with knee pad */}
+      <Segment points="328,58 314,64 305,58" color={c.skinShade} width={6} />
+      <Segment points="331,101 326,123 314,137" color={c.skinShade} width={9} />
+      <Circle cx={326} cy={122} r={5} fill={c.leatherShade} />
+      <Boot x={310} y={141} angle={30} />
+
+      {/* Shirt with shaded side and number */}
+      <Path d="M326,55 Q338,50 350,56 L349,89 L326,87 Z" fill={c.kitTeal} />
+      <Path d="M326,55 L332,53 L331,88 L326,87 Z" fill={c.kitTealShade} />
+      <ShirtNumber x={340} y={77} value="07" />
+      {/* Short shorts */}
+      <Path d="M324,85 L351,87 L352,99 L339,100 L337,94 L334,100 L321,98 Z" fill={c.kitBlack} />
+
+      {/* Head */}
+      <Segment points="338,49 338,55" color={c.skin} width={6} />
+      <Circle cx={339} cy={40} r={10.5} fill={c.skin} />
+      <Path d="M328,39 Q328,27 340,27 Q351,27 350,38 Q345,32 337,33 Q331,34 328,39 Z" fill={c.hair} />
+      <Circle cx={333.5} cy={42} r={2.5} fill={c.skinShade} />
+      <Circle cx={345} cy={40} r={1.3} fill={c.eye} />
+
+      {/* Near side: hitting arm swung up and the raised knee with pad */}
+      <Segment points="348,57 362,44 372,30" color={c.skin} width={6} />
+      <Segment points="348,57 353,52" color={c.kitTeal} width={9} />
+      <Segment points="344,99 358,113 352,131" color={c.skin} width={9} />
+      <Circle cx={357} cy={113} r={5.5} fill={c.pad} />
+      <Boot x={354} y={136} />
+
+      {/* Ball */}
+      <Circle cx={381} cy={19} r={10} fill={c.leatherLight} />
+      <Path d="M372,15 Q381,11 390,16 L389,20 Q381,16 372,19 Z" fill={c.volleyYellow} />
+      <Path d="M373,24 Q381,21 389,24 Q386,28 381,29 Q376,28 373,24 Z" fill={c.volleyBlue} />
+    </G>
+  );
+}
+
+/** Badminton: a boy in a blue kit about to smash, racket behind his head. */
+function BadmintonPlayer() {
+  return (
+    <G transform="translate(-8,0)">
+      {/* Racket held behind the head, pointing down the back */}
+      <G transform="translate(367,30) rotate(-32)">
+        <Rect x={-1.6} y={0} width={3.2} height={13} rx={1.4} fill={c.kitBlack} />
+        <Line x1={0} y1={13} x2={0} y2={29} stroke={c.racketFrame} strokeWidth={1.6} />
+        <Ellipse cx={0} cy={39} rx={8} ry={11} fill="none" stroke={c.racketFrame} strokeWidth={2.2} />
+        <G stroke={c.racketString} strokeWidth={0.6}>
+          <Line x1={-4} y1={30} x2={-4} y2={48} />
+          <Line x1={0} y1={28} x2={0} y2={50} />
+          <Line x1={4} y1={30} x2={4} y2={48} />
+          <Line x1={-7} y1={35} x2={7} y2={35} />
+          <Line x1={-7.5} y1={39} x2={7.5} y2={39} />
+          <Line x1={-7} y1={43} x2={7} y2={43} />
+        </G>
+      </G>
+
+      {/* Far side: racket arm bent up behind and the back leg */}
+      <Segment points="361,51 373,42 367,30" color={c.skinShade} width={6} />
+      <Segment points="361,51 367,47" color={c.kitBlueShade} width={9} />
+      <Segment points="359,95 372,114 381,133" color={c.skinShade} width={9} />
+      <Segment points="379,129 381,133" color={c.kitWhite} width={8} />
+      <Boot x={385} y={137} angle={20} />
+
+      {/* Shirt with shaded side */}
+      <Path d="M338,48 Q350,42 363,49 L364,81 L340,81 Z" fill={c.kitBlue} />
+      <Path d="M355,45 Q360,46 363,49 L364,81 L357,81 Z" fill={c.kitBlueShade} />
+      {/* Shorts */}
+      <Path d="M339,79 L365,79 L368,97 L354,99 L352,91 L346,100 L335,97 Z" fill={c.kitWhite} />
+
+      {/* Head, looking up at the shuttle */}
+      <Segment points="352,39 350,45" color={c.skin} width={6} />
+      <Circle cx={351} cy={30} r={10.5} fill={c.skin} />
+      <Path d="M340,29 Q339,16 352,16 Q365,16 363,31 Q362,36 359,38 L358,29 Q352,24 345,26 Z" fill={c.hair} />
+      <Circle cx={357} cy={32} r={2.5} fill={c.skinShade} />
+      <Circle cx={344.5} cy={28} r={1.3} fill={c.eye} />
+
+      {/* Near side: free arm pointing up at the shuttle and the front leg in a lunge */}
+      <Segment points="341,51 330,40 323,28" color={c.skin} width={6} />
+      <Segment points="341,51 336,46" color={c.kitBlue} width={9} />
+      <Segment points="346,95 332,114 326,134" color={c.skin} width={9} />
+      <Segment points="327,130 326,134" color={c.kitWhite} width={8} />
+      <Boot x={321} y={138} angle={-10} />
+
+      {/* Shuttlecock, cork first, falling towards him */}
+      <G transform="translate(314,14) rotate(-20)">
+        <Path d="M-5,-9 L5,-9 L2.2,0 L-2.2,0 Z" fill={c.leatherLight} stroke={c.leatherShade} strokeWidth={0.6} />
+        <Line x1={-3.6} y1={-5} x2={3.6} y2={-5} stroke={c.red} strokeWidth={1} />
+        <Circle cx={0} cy={2} r={2.6} fill={c.cork} />
+      </G>
     </G>
   );
 }

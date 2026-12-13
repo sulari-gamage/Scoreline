@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useGetLeagueDirectoryQuery } from '../teamsApi';
 import { LEAGUE_LIST } from '../leagues';
-import { buildLeagueSummaries, sortNewestFirst, type LeagueSummary } from '../homeFilters';
+import { buildLeagueSummaries, sortNewestSeasonFirst, type LeagueSummary } from '../homeFilters';
 
 /** Fixed list of TheSportsDB IDs, kept stable so the query is cached once. */
 const LEAGUE_API_IDS = LEAGUE_LIST.map((league) => league.idLeague);
@@ -15,7 +15,7 @@ export function useLeagueDirectory() {
   const query = useGetLeagueDirectoryQuery(LEAGUE_API_IDS);
 
   const summaries: LeagueSummary[] = useMemo(
-    () => sortNewestFirst(buildLeagueSummaries(LEAGUE_LIST, query.data ?? [])),
+    () => sortNewestSeasonFirst(buildLeagueSummaries(LEAGUE_LIST, query.data ?? [])),
     [query.data],
   );
 

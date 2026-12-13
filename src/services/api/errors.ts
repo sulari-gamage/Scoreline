@@ -1,11 +1,13 @@
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
+import { isRateLimited } from './retryBaseQuery';
 
 /** Failure categories the UI can explain to the user. */
-export type AppErrorKind = 'network' | 'timeout' | 'unauthorized' | 'notFound' | 'server' | 'unknown';
+export type AppErrorKind = 'network' | 'timeout' | 'rateLimited' | 'unauthorized' | 'notFound' | 'server' | 'unknown';
 
 const USER_MESSAGES: Record<AppErrorKind, string> = {
   network: 'No internet connection. Check your network and try again.',
   timeout: 'The request took too long. Please try again.',
+  rateLimited: 'Too many requests right now. Please wait a minute and try again.',
   unauthorized: 'Your session has expired. Please sign in again.',
   notFound: 'We could not find what you were looking for.',
   server: 'The service is unavailable right now. Please try again later.',
@@ -17,6 +19,7 @@ export function classifyError(error: unknown): AppErrorKind {
   if (typeof error !== 'object' || error === null || !('status' in error)) {
     return 'unknown';
   }
+  if (isRateLimited(error as FetchBaseQueryError)) return 'rateLimited';
   const { status } = error as FetchBaseQueryError;
   if (status === 'TIMEOUT_ERROR') return 'timeout';
   if (status === 'FETCH_ERROR') return 'network';
