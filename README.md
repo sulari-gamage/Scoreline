@@ -32,7 +32,9 @@ So i have to create Sports domain, personal notes and photos twist.
 - **Low data use:** images are most of the data the app downloads. The app asks TheSportsDB for smaller copies sized for the screen: `/small` (about 250 px) for team and league badges, and `/medium` (about 500 px) for league photos and player pictures. This cuts image data by about two thirds. For example, a team badge goes from about 128 KB to 46 KB, and a player picture from about 304 KB to 139 KB.
 - **Rate-limit handling:** TheSportsDB allows about 30 requests a minute. To stay under it:
   - At most 3 requests run at the same time. The rest wait their turn instead of arriving in one burst.
-  - Data is cached: league, team and player details for 30 minutes, and matches and search results for 5 minutes. Going back to a page doesn't fetch it again, and pull to refresh still gets fresh data.
+  - At most 25 requests start in any minute. Extra requests queue and go out when the budget allows, instead of being refused.
+  - If the server refuses a request anyway, every request pauses for a minute and the refused one is tried again, so the page keeps loading instead of showing an error.
+  - Data is cached: a league's team list for 12 hours, league, team and player details for 30 minutes, and matches and search results for 5 minutes. Going back to a page doesn't fetch it again, and pull to refresh still gets fresh data.
   - Rejected or failed requests are retried after 2, 5 and 10 seconds.
   - If some leagues still fail, the others are shown anyway. If all of them fail, the app explains that there were too many requests.
 
@@ -80,8 +82,8 @@ Screens (features/*/screens)
    ▼
 Redux store (store/)
    ├── RTK Query APIs ── authApi (DummyJSON), teamsApi (TheSportsDB)
-   │        └── withRetry(withRequestLimit(fetchBaseQuery)):
-   │              max 3 requests at once, retries rate limits and network errors
+   │        └── withRetry(withRequestLimit(withRequestPacing(fetchBaseQuery))):
+   │              max 3 at once, max 25 a minute, 1-minute pause if refused, retries
    ├── auth, favourites, profile, settings slices (pure reducers)
    └── listener middleware ── saves favourites, profile and settings to MMKV
                               after each change
@@ -143,7 +145,7 @@ npm run android      # terminal 2: build and run on an emulator or device
 Other commands:
 
 ```sh
-npm test             # Jest unit tests (112 tests)
+npm test             # Jest unit tests (119 tests)
 npm run lint         # ESLint
 npx tsc --noEmit     # TypeScript type check
 ```
@@ -187,12 +189,14 @@ API addresses are in `src/config/env.ts`. The file contains no secrets.
 ### 1 Problem: why does the app sometimes take a few seconds to load and show "Try again", and what did I do about it?
 
 - **The cause.** I use TheSportsDB's free API key, which allows only about 30 requests a minute. Opening Home sent 12 requests at once, and each league, team or player page added more. The cache was also cleared after 60 seconds, so going back to a page fetched it again. When the limit was reached, the server refused requests. The app retried after 2, 5 and 10 seconds, which caused the wait, and showed "Try again" if the limit was still active.
-- **Fewer repeat requests.** I keep data in the cache longer: 30 minutes for league, team and player details, because they rarely change, and 5 minutes for matches and search results. Going back to a page now shows the saved copy instantly. Pull to refresh and the live table's 1-minute refresh still get fresh data.
+- **Fewer repeat requests.** I keep data in the cache longer: 12 hours for a league's team list, because teams only change between seasons, 30 minutes for league, team and player details, and 5 minutes for matches and search results. Going back to a page now shows the saved copy instantly. Pull to refresh and the live table's 1-minute refresh still get fresh data.
 - **No more bursts.** I added a small request limiter (`withRequestLimit`), so at most 3 requests run at the same time and the rest wait their turn. It sits inside the retry wrapper, so a request waiting to retry doesn't block the others.
-- **Still friendly when it happens.** If the limit is reached anyway, the app retries automatically. Home still shows the leagues that loaded, and only if everything fails does the user see "Too many requests right now. Please wait a minute and try again." with a Try again button.
-- **Tested.** Jest tests check that no more than 3 requests ever run at once and that a failed request doesn't block the queue. On the emulator, a league page reopened after 75 seconds came from the cache without loading again.
+- **Staying under the minute limit.** Limiting requests running at once wasn't enough. Tapping Teams on a league after browsing for a while could still show "Try again", because the total for the minute had gone over 30. So I added a pacer (`withRequestPacing`) that lets at most 25 requests start in any minute. Extra requests wait in a queue and go out as soon as the budget allows, instead of being sent and refused.
+- **Waiting out the limit instead of failing.** The server also counts requests the app can't know about, for example ones sent just before a restart. So if a request is refused anyway, the pacer pauses every request for a full minute, and the refused one is tried again after that. Before, the retries gave up after about 17 seconds, which was shorter than the server's one-minute window, so the user saw "Try again". Now the page keeps loading and then shows the data.
+- **Still friendly if it fails.** Home still shows the leagues that loaded. Only if everything fails does the user see "Too many requests right now. Please wait a minute and try again." with a Try again button.
+- **Tested.** Jest tests check that no more than 3 requests ever run at once, that a failed request doesn't block the queue, that no more than the budget start in one minute, and that a refused request pauses the others for a minute. On the emulator, a league page reopened after 75 seconds came from the cache without loading again. Straight after a burst of requests, a league's teams loaded in about 10 seconds instead of showing "Try again".
 
-### 2.Data usage: how much mobile data does my app use, and how did I reduce it?
+### 2.Data usage: how much mobile data does my app use, and how did reduce it?
 
 - **Where the data goes.** I measured the downloads. The sports data itself is small: a league's details are about 19 KB, a whole league's team list about 42 KB, and the league table about 1 KB. The images were the real cost. The app loaded full-size originals: about 128 KB per team badge, 182 KB per league photo and 304 KB per player picture, even though they are shown much smaller. A first look at Home, one league's teams and one player used about 5 MB, and over 95% of that was images.
 - **Smaller images.** TheSportsDB gives smaller copies of each image when you add a size to the end of the link. I wrote a small helper, `sizedImageUrl`, that asks for `/small` (about 250 px) for badges and `/medium` (about 500 px) for league photos and player pictures. 250 px matches the largest size a badge is shown at, so badges still look sharp. A badge is now about 46 KB and a player picture about 139 KB, so the same browse uses about 1.5–2 MB instead of 5 MB.
@@ -200,11 +204,28 @@ API addresses are in `src/config/env.ts`. The file contains no secrets.
 - **Other things that keep data low.** Data is cached for 30 minutes, so going back to a page doesn't download it again. The live table only refreshes while it is on screen, at about 1 KB a minute. Search waits until the user stops typing. Android also keeps downloaded images on the device, so they are not downloaded again.
 - **Tested.** Jest tests check that the size is added, that an existing size is kept, and that links from other sites are left alone. On the emulator, badges, league photos and the player picture still looked sharp.
 
+### 3. Storage: why did you choose MMKV instead of AsyncStorage to persist favourites?
+
+| | **MMKV** (what I used) | **AsyncStorage** |
+|---|---|---|
+| **Reading and writing** | Synchronous: `getString()` returns straight away | Async only: every call needs `await` |
+| **Startup** | Favourites load into the Redux store while it's created | Needs a loading step or redux-persist with `PersistGate` |
+| **Speed** | Memory-mapped native storage (C++), very fast | Slower, and goes through the async bridge |
+| **Large values** | Handles big strings well | Can get slow with large values, and Android has storage size limits |
+| **Setup** | Native module, needs a native rebuild | Simpler, also works in Expo Go |
+| **Security** | Not encrypted by default | Not encrypted |
+
+- **No empty flash on startup.** Because MMKV reads synchronously, I load favourites while the store is created (`preloadedState: { favourites: loadFavourites() }` in `src/store/index.ts`). The first screen already shows the saved hearts. With AsyncStorage I would have to wait for the read, so the hearts would briefly show as empty.
+- **Saving on every change.** A listener middleware (`favouritesListener.ts`) saves after every add, remove and note change. With MMKV each save is a quick write, with no async code to manage.
+- **The twist stores photos.** Notes and photos live with each favourite. Photos are saved as base64 JPEG or PNG strings, capped at about 1 MB each, and MMKV handles those large strings without slowing the app down.
+- **Kept safe.** Each stored list (teams, leagues, players) has its own key and is checked with a Zod schema when it loads. If one is corrupted, only that list is removed and treated as empty, so a bad write can't crash the app on launch. A failed save is caught, and the favourites in memory keep working. The auth token is never stored here. It goes in the Keychain, because neither MMKV nor AsyncStorage is encrypted.
+- **The trade-off.** MMKV is a native module, so it needs a native build and doesn't run in Expo Go. I use the React Native CLI, so that cost didn't matter.
+
 ## Known limitations
 
 - **Android only:** Android is the tested platform. The iOS project has no camera or photo-library usage text in `Info.plist` yet, so the camera will not work on iOS until that is added.
 - **League table:** with the free API key, `lookuptable.php` returns only the top 5 rows, and only for some leagues (for example the Premier League). Other leagues show a "No table available" message.
-- **Rate limit:** the cache and the request limit make it much less likely, but opening many new screens very quickly can still hit TheSportsDB's limit. The app retries, but the user may still need to wait a minute.
+- **Rate limit:** the cache, the request limit and the per-minute budget make it much less likely, but after a heavy burst the server can still refuse requests. The app then waits a minute and tries again, so a page may take up to about a minute to load. Only a paid API key removes the limit.
 - **Demo accounts:** the DummyJSON login is a demo service. New accounts cannot sign in.
 - **Photo storage:** photos are stored inside the app, so they are lost if the app is uninstalled.
 - **Change password** is not available. The demo sign-in service does not store a new password, so a change would not take effect.

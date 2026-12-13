@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { REQUEST_TIMEOUT_MS, SPORTS_API_BASE_URL } from '../../config/env';
-import { withRequestLimit } from '../../services/api/requestLimiter';
+import { withRequestLimit, withRequestPacing } from '../../services/api/requestLimiter';
 import { withRetry } from '../../services/api/retryBaseQuery';
 import { parseLeagueDetails, type LeagueDetails } from './leagueSchemas';
 import { parseMatches } from './matchSchemas';
@@ -15,6 +15,8 @@ import type { LeagueTable, Match, Player, Team } from './types';
  * request. Pull to refresh still fetches fresh data.
  */
 export const CACHE_SECONDS = {
+  /** The teams registered in a league change only between seasons. */
+  leagueTeams: 12 * 60 * 60,
   /** League, team and player details rarely change. */
   details: 30 * 60,
   /** Fixtures and results change during match days. */
@@ -29,23 +31,33 @@ export const CACHE_SECONDS = {
  * Public sports data. Requests carry no credentials. The free API key allows
  * only about 30 requests a minute, so:
  * - only a few requests run at the same time (withRequestLimit),
- * - refused or dropped requests are retried after a short wait (withRetry),
+ * - at most 25 start in any minute; extra ones wait their turn instead of
+ *   being refused by the server (withRequestPacing),
+ * - if the server refuses one anyway, every request pauses for a minute and
+ *   the refused one is tried again (withRequestPacing and withRetry),
+ * - dropped connections and timeouts are retried after a short wait (withRetry),
  * - data is cached for a while, so moving between pages repeats fewer requests.
+ *
+ * The pacer sits closest to the network, so it counts the moment each request
+ * is really sent, retries included.
  */
 export const teamsApi = createApi({
   reducerPath: 'teamsApi',
   baseQuery: withRetry(
     withRequestLimit(
-      fetchBaseQuery({
-        baseUrl: SPORTS_API_BASE_URL,
-        timeout: REQUEST_TIMEOUT_MS,
-        headers: { accept: 'application/json' },
-      }),
+      withRequestPacing(
+        fetchBaseQuery({
+          baseUrl: SPORTS_API_BASE_URL,
+          timeout: REQUEST_TIMEOUT_MS,
+          headers: { accept: 'application/json' },
+        }),
+      ),
     ),
   ),
   keepUnusedDataFor: CACHE_SECONDS.details,
   endpoints: (builder) => ({
     getLeagueTeams: builder.query<Team[], string>({
+      keepUnusedDataFor: CACHE_SECONDS.leagueTeams,
       query: (league) => ({
         url: '/search_all_teams.php',
         params: { l: league },
