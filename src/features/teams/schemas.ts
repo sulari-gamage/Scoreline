@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cleanText } from '../../utils/text';
+import { sizedImageUrl } from '../../utils/imageSize';
 import { isHttpsUrl } from '../../utils/url';
 import type { Team } from './types';
 
@@ -38,7 +39,7 @@ function toTeam(raw: z.infer<typeof rawTeamSchema>, fallbackLeague: string): Tea
     manager: cleanText(raw.strManager),
     description: cleanText(raw.strDescriptionEN),
     // Only HTTPS images are used, so no insecure content is loaded.
-    badgeUrl: isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined,
+    badgeUrl: sizedImageUrl(isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined, 'small'),
   };
 }
 

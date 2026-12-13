@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cleanText } from '../../utils/text';
+import { sizedImageUrl } from '../../utils/imageSize';
 import { isHttpsUrl } from '../../utils/url';
 
 /** League details the app uses, read from TheSportsDB's league lookup. */
@@ -91,8 +92,8 @@ export function parseLeagueDetails(payload: unknown): LeagueDetails | null {
       description: cleanText(raw.strDescriptionEN),
       country: cleanText(raw.strCountry),
       formedYear: formedYear && YEAR_PATTERN.test(formedYear) ? formedYear : undefined,
-      badgeUrl: isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined,
-      photoUrl: isHttpsUrl(raw.strFanart1) ? raw.strFanart1 : undefined,
+      badgeUrl: sizedImageUrl(isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined, 'small'),
+      photoUrl: sizedImageUrl(isHttpsUrl(raw.strFanart1) ? raw.strFanart1 : undefined, 'medium'),
       youtubeUrl: toYoutubeUrl(raw.strYoutube),
     };
   }

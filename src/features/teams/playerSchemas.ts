@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cleanText } from '../../utils/text';
+import { sizedImageUrl } from '../../utils/imageSize';
 import { isHttpsUrl } from '../../utils/url';
 import type { Player } from './types';
 
@@ -52,8 +53,8 @@ function toPlayer(raw: z.infer<typeof rawPlayerSchema>): Player {
     dateBorn: cleanText(raw.dateBorn),
     height: cleanText(raw.strHeight),
     // Only HTTPS images are used, so no insecure content is loaded.
-    imageUrl: isHttpsUrl(raw.strThumb) ? raw.strThumb : undefined,
-    cutoutUrl: isHttpsUrl(raw.strCutout) ? raw.strCutout : undefined,
+    imageUrl: sizedImageUrl(isHttpsUrl(raw.strThumb) ? raw.strThumb : undefined, 'medium'),
+    cutoutUrl: sizedImageUrl(isHttpsUrl(raw.strCutout) ? raw.strCutout : undefined, 'medium'),
     description: cleanText(raw.strDescriptionEN),
   };
 }
