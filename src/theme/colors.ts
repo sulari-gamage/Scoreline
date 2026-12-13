@@ -13,6 +13,8 @@ export const lightColors = {
   success: '#15803D',
   /** Event cards: a slightly lighter blue than the header band, so the two read as separate blocks. */
   banner: '#6694F3',
+  /** Lighter end of the event card's gradient, behind the player drawing. */
+  bannerFade: '#B4CDFB',
   onBanner: '#FFFFFF',
 } as const;
 
@@ -33,6 +35,7 @@ export const darkColors: ThemeColors = {
   danger: '#F87171',
   success: '#4ADE80',
   banner: '#93C5FD',
+  bannerFade: '#DBEAFE',
   onBanner: '#0B1220',
 };
 

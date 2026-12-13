@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, spacing, useTheme } from '../../theme';
+import { spacing, useTheme } from '../../theme';
 
 interface HeaderBandProps {
   children: React.ReactNode;
@@ -52,8 +52,6 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    borderBottomLeftRadius: radius.lg,
-    borderBottomRightRadius: radius.lg,
   },
   content: {
     gap: spacing.lg,

@@ -1,6 +1,18 @@
 import React, { useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, {
+  Circle,
+  Defs,
+  Ellipse,
+  G,
+  Line,
+  LinearGradient,
+  Path,
+  Polygon,
+  Rect,
+  Stop,
+  Text as SvgText,
+} from 'react-native-svg';
 import { equipmentColors as c, useTheme } from '../../../theme';
 import type { SportId } from '../leagues';
 
@@ -18,7 +30,9 @@ const CONTOUR_PATHS = [
 ];
 
 /**
- * Decoration for an event card: contour lines across the whole card and a
+ * Decoration for an event card: a diagonal gradient that fades from the
+ * banner colour behind the text to a lighter tint behind the player, then
+ * contour lines across the whole card and a
  * flat vector player of the event's sport on the right. Limbs on the far side
  * of the body use darker tones, which gives the flat drawing some depth.
  * Place it first inside a card that clips with overflow: 'hidden'.
@@ -37,6 +51,18 @@ export function EventCardArt({ sportId }: EventCardArtProps) {
 
   return (
     <View style={StyleSheet.absoluteFill} onLayout={handleLayout} pointerEvents="none">
+      {size ? (
+        <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill}>
+          {/* Sized to the card itself, so the text side keeps the solid banner colour. */}
+          <Defs>
+            <LinearGradient id="banner-fade" x1="0" y1="0.3" x2="1" y2="0.7">
+              <Stop offset="0.45" stopColor={colors.banner} />
+              <Stop offset="1" stopColor={colors.bannerFade} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width={size.width} height={size.height} fill="url(#banner-fade)" />
+        </Svg>
+      ) : null}
       {size ? (
         <Svg width={size.width} height={size.height} viewBox="0 0 400 160" preserveAspectRatio="xMaxYMid slice">
           {CONTOUR_PATHS.map((d) => (

@@ -67,14 +67,16 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
       {isFocused ? <StatusBar barStyle={isDark ? 'dark-content' : 'light-content'} /> : null}
       <HeaderBand overhang={SEARCH_OVERHANG}>
         <AppHeader onBand greeting />
-        <SearchField
-          placeholder="Search leagues, teams and players"
-          value={query}
-          onChangeText={setQuery}
-          autoCapitalize="none"
-          autoCorrect={false}
-          maxLength={MAX_SEARCH_LENGTH}
-        />
+        <View style={styles.search}>
+          <SearchField
+            placeholder="Search leagues, teams and players"
+            value={query}
+            onChangeText={setQuery}
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={MAX_SEARCH_LENGTH}
+          />
+        </View>
       </HeaderBand>
       {!isSearching ? (
         <>
@@ -169,6 +171,10 @@ const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
   header: {
     gap: spacing.lg,
     paddingBottom: spacing.sm,
+  },
+  /** Narrower than the page, so the search bar sits centred on the band. */
+  search: {
+    marginHorizontal: spacing.lg,
   },
   emptyWrapper: {
     paddingVertical: spacing.xl,
