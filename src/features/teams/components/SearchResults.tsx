@@ -28,7 +28,8 @@ interface SearchSection {
 }
 
 interface SearchResultsProps {
-  header: ReactElement;
+  /** Shown above the results, scrolling with them. */
+  header?: ReactElement;
   /** The text being searched, trimmed. */
   query: string;
   /** False while the text is too short to send to the sports API. */

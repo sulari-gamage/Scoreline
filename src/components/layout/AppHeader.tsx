@@ -88,7 +88,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     opacity: 0.85,
   },
   row: {
-    flex: 1,
+    // Grow to fill the width, but keep its own height when placed outside a scroll view.
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

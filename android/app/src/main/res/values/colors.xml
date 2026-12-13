@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Native Android colours, used by system parts the JavaScript theme cannot reach
+  (alert dialog buttons, default text handles). Keep in step with
+  src/theme/colors.ts: primary #1D4ED8 (light) and #60A5FA (dark, in values-night).
+-->
+<resources>
+    <color name="scoreline_primary">#1D4ED8</color>
+    <color name="scoreline_primary_dark">#1E40AF</color>
+</resources>

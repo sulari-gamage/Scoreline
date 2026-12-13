@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark-mode versions of values/colors.xml. Keep in step with darkColors in src/theme/colors.ts. -->
+<resources>
+    <color name="scoreline_primary">#60A5FA</color>
+    <color name="scoreline_primary_dark">#3B82F6</color>
+</resources>

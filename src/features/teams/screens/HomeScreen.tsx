@@ -62,8 +62,11 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
     [directory.summaries, trimmedQuery],
   );
 
-  const header = (
-    <View style={styles.header}>
+  // The band stays fixed at the top while the list below it scrolls. It is the
+  // same element whether or not a search is showing, so the search field keeps
+  // its focus and the keyboard stays open while typing.
+  const fixedHeader = (
+    <View style={styles.fixedHeader}>
       {isFocused ? <StatusBar barStyle={isDark ? 'dark-content' : 'light-content'} /> : null}
       <HeaderBand overhang={SEARCH_OVERHANG}>
         <AppHeader onBand greeting />
@@ -78,20 +81,22 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
           />
         </View>
       </HeaderBand>
-      {!isSearching ? (
-        <>
-          <UpcomingEventsBanner events={upcoming.events} />
-          <SportPicker options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
-        </>
-      ) : null}
+    </View>
+  );
+
+  /** Upcoming events and sport buttons scroll with the league list. */
+  const listHeader = (
+    <View style={styles.listHeader}>
+      <UpcomingEventsBanner events={upcoming.events} />
+      <SportPicker options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
     </View>
   );
 
   if (isSearching) {
     return (
       <Screen padded={false} edges={HOME_EDGES}>
+        {fixedHeader}
         <SearchResults
-          header={header}
           query={trimmedQuery}
           canSearchRemote={canSearchRemote}
           leagues={leagueMatches}
@@ -136,11 +141,12 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
 
   return (
     <Screen padded={false} edges={HOME_EDGES}>
+      {fixedHeader}
       <FlatList<LeagueSummary>
         data={directory.isLoading || directory.isError ? [] : leagues}
         keyExtractor={(item) => item.league.id}
         contentContainerStyle={styles.list}
-        ListHeaderComponent={header}
+        ListHeaderComponent={listHeader}
         renderItem={({ item }) => (
           <LeagueCard
             summary={item}
@@ -168,7 +174,12 @@ const makeStyles = (_colors: ThemeColors) => StyleSheet.create({
     gap: spacing.md,
     flexGrow: 1,
   },
-  header: {
+  /** Page padding on the top and sides, which the band stretches past to the screen edges. */
+  fixedHeader: {
+    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.lg,
+  },
+  listHeader: {
     gap: spacing.lg,
     paddingBottom: spacing.sm,
   },

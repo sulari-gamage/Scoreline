@@ -38,7 +38,7 @@ So i have to create Sports domain, personal notes and photos twist.
 
 ## Screenshots
 
-All screenshots are stored in `docs/screenshots/`. They were taken on an Android emulator. The profile name was changed to "Sulari Gamage" with the in-app Edit profile screen.
+All screenshots are stored in `docs/screenshots/`. 
 
 ### Required screens
 
@@ -152,8 +152,8 @@ npx tsc --noEmit     # TypeScript type check
 
 Sign in with the public demo account from DummyJSON:
 
-- Username: `emilys`
-- Password: `emilyspass`
+- Username: `sulari Gamage`
+- Password: `sulari123`
 
 Accounts created in the app are demo-only. The sign-up form sends the request to DummyJSON, which does not store the account, so these accounts cannot sign in later. The app tells the user this after registering.
 
@@ -183,31 +183,8 @@ API addresses are in `src/config/env.ts`. The file contains no secrets.
 
 ## Key decisions
 
-While building the app I asked myself five main questions. These are my answers.
 
-### 1. Technology: why did I use RTK Query instead of writing thunks?
-
-- **Less code to write.** Most of my app reads data from TheSportsDB: leagues, teams, players, matches and the league table. With thunks, I would have to write the loading, error and caching logic by hand for every request. RTK Query gives me all of that from one endpoint definition, plus hooks like `useGetLeagueTableQuery`.
-- **Polling and refetching are built in.** For the live league table I only had to set a 60-second `pollingInterval`. Pull to refresh only needed `refetch`.
-- **One place for retries.** The free API key is rate-limited. I wrapped the base query in one `withRetry` function, so every request retries automatically and I didn't have to change each screen.
-- **Thunks only where they fit.** I still use thunks for sign-in, sign-out and session restore, because those also need to read and write the Keychain, not just call an API.
-
-### 2. Tech stack: how did I structure the folders, and where is each kind of data stored?
-
-- **Folders by feature.** I grouped the code by feature (`auth`, `teams`, `favourites`, `profile`, `settings`) instead of by file type. Each feature has its own screens, components, schemas and Redux slice. When I added notes for leagues and players, almost all the changes stayed inside the `favourites` folder.
-- **Shared code is separate.** Code that every feature uses is kept apart: UI components in `components/ui`, and storage, camera and API helpers in `services`.
-- **Storage depends on how sensitive the data is.** The login token is the only secret, so it goes in the Keychain. Favourites, notes, photos, profile and settings are not secret, so I store them in MMKV, which is fast and simple.
-- **Pure reducers.** Saving to MMKV is done by listener middleware, so I can test the reducers in Jest without any native modules.
-
-### 3. Feature: how does my twist (personal notes and photos) work?
-
-- **Only for saved items.** A note and a photo can only be added to something the user has saved. So the "My notes" card only appears on a league, team or player page after it is added to favourites. I built one `FavouriteNotesCard` component that takes the type and ID, so all three pages share the same code.
-- **Validation and photo storage.** Notes are limited to 280 characters. Photos must be JPEG or PNG and under about 750 KB. The photo is resized and stored as a small base64 string next to the note, so both are saved together.
-- **Survives restarts.** Everything is saved to MMKV and checked with Zod when the app starts, so notes and photos are still there after a restart. Bad or corrupted data is thrown away instead of crashing the app.
-- **Camera permission.** The app only asks for camera permission when the user taps "Take photo". If the user denies it, the app shows a message. If it is blocked, the app offers to open Settings. The photo library needs no extra permission on modern Android.
-- **Edit or remove.** The user can change or remove the photo and edit the note at any time.
-
-### 4. Problem: why does the app sometimes take a few seconds to load and show "Try again", and what did I do about it?
+### 1 Problem: why does the app sometimes take a few seconds to load and show "Try again", and what did I do about it?
 
 - **The cause.** I use TheSportsDB's free API key, which allows only about 30 requests a minute. Opening Home sent 12 requests at once, and each league, team or player page added more. The cache was also cleared after 60 seconds, so going back to a page fetched it again. When the limit was reached, the server refused requests. The app retried after 2, 5 and 10 seconds, which caused the wait, and showed "Try again" if the limit was still active.
 - **Fewer repeat requests.** I keep data in the cache longer: 30 minutes for league, team and player details, because they rarely change, and 5 minutes for matches and search results. Going back to a page now shows the saved copy instantly. Pull to refresh and the live table's 1-minute refresh still get fresh data.
@@ -215,7 +192,7 @@ While building the app I asked myself five main questions. These are my answers.
 - **Still friendly when it happens.** If the limit is reached anyway, the app retries automatically. Home still shows the leagues that loaded, and only if everything fails does the user see "Too many requests right now. Please wait a minute and try again." with a Try again button.
 - **Tested.** Jest tests check that no more than 3 requests ever run at once and that a failed request doesn't block the queue. On the emulator, a league page reopened after 75 seconds came from the cache without loading again.
 
-### 5. Data usage: how much mobile data does my app use, and how did I reduce it?
+### 2.Data usage: how much mobile data does my app use, and how did I reduce it?
 
 - **Where the data goes.** I measured the downloads. The sports data itself is small: a league's details are about 19 KB, a whole league's team list about 42 KB, and the league table about 1 KB. The images were the real cost. The app loaded full-size originals: about 128 KB per team badge, 182 KB per league photo and 304 KB per player picture, even though they are shown much smaller. A first look at Home, one league's teams and one player used about 5 MB, and over 95% of that was images.
 - **Smaller images.** TheSportsDB gives smaller copies of each image when you add a size to the end of the link. I wrote a small helper, `sizedImageUrl`, that asks for `/small` (about 250 px) for badges and `/medium` (about 500 px) for league photos and player pictures. 250 px matches the largest size a badge is shown at, so badges still look sharp. A badge is now about 46 KB and a player picture about 139 KB, so the same browse uses about 1.5–2 MB instead of 5 MB.
