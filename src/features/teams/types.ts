@@ -31,11 +31,17 @@ export interface Player {
   name: string;
   /** Club name, filled in by player search results. */
   team?: string;
+  /** TheSportsDB ID of the club, used to look up its badge. */
+  teamId?: string;
   position?: string;
   number?: string;
   nationality?: string;
+  birthPlace?: string;
   dateBorn?: string;
   height?: string;
+  /** Square photo with its own background. */
   imageUrl?: string;
+  /** Photo of the player with a transparent background, when the API has one. */
+  cutoutUrl?: string;
   description?: string;
 }

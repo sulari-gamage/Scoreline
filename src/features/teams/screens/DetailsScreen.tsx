@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
@@ -6,9 +6,17 @@ import { spacing, typography, useThemedStyles, type ThemeColors } from '../../..
 import { FavouriteNotesCard } from '../../favourites/components/FavouriteNotesCard';
 import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { useGetTeamByIdQuery } from '../teamsApi';
+import { FilterButtons } from '../components/FilterButtons';
 import { InfoRow } from '../components/InfoRow';
 import { TeamBadge } from '../components/TeamBadge';
 import { TeamPlayers } from '../components/TeamPlayers';
+
+type TeamSection = 'details' | 'players';
+
+const SECTION_OPTIONS: readonly { id: TeamSection; label: string }[] = [
+  { id: 'details', label: 'Details' },
+  { id: 'players', label: 'Players' },
+];
 
 interface DetailsScreenProps {
   teamId: string;
@@ -18,10 +26,12 @@ interface DetailsScreenProps {
 
 /**
  * Loads one team by ID. Only the ID is passed in, so the screen always shows
- * the current data for that team.
+ * the current data for that team. The Details button shows facts, the favourite
+ * toggle and notes; the Players button shows the squad.
  */
 export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
   const styles = useThemedStyles(makeStyles);
+  const [section, setSection] = useState<TeamSection>('details');
   const { data: team, isLoading, isError, error, refetch } = useGetTeamByIdQuery(teamId);
 
   if (isLoading) {
@@ -66,20 +76,26 @@ export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
           <Text style={[typography.caption, styles.league]}>{team.league}</Text>
         </Card>
 
-        <Card style={styles.section}>
-          <InfoRow icon="map-pin" label="Stadium" value={team.stadium} />
-          <InfoRow icon="flag" label="Country" value={team.country} />
-          <InfoRow icon="calendar" label="Founded" value={team.founded} />
-          <InfoRow icon="user" label="Manager" value={team.manager} />
-          {team.description ? (
-            <Text style={[typography.body, styles.description]}>{team.description}</Text>
-          ) : null}
-        </Card>
+        <FilterButtons options={SECTION_OPTIONS} selected={section} onSelect={setSection} />
 
-        <TeamPlayers teamId={team.id} onPlayerPress={onPlayerPress} />
+        {section === 'details' ? (
+          <>
+            <Card style={styles.section}>
+              <InfoRow icon="map-pin" label="Stadium" value={team.stadium} />
+              <InfoRow icon="flag" label="Country" value={team.country} />
+              <InfoRow icon="calendar" label="Founded" value={team.founded} />
+              <InfoRow icon="user" label="Manager" value={team.manager} />
+              {team.description ? (
+                <Text style={[typography.body, styles.description]}>{team.description}</Text>
+              ) : null}
+            </Card>
 
-        <FavouriteToggle team={team} />
-        <FavouriteNotesCard teamId={team.id} />
+            <FavouriteToggle team={team} />
+            <FavouriteNotesCard teamId={team.id} />
+          </>
+        ) : (
+          <TeamPlayers teamId={team.id} onPlayerPress={onPlayerPress} />
+        )}
       </ScrollView>
     </Screen>
   );

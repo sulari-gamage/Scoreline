@@ -13,13 +13,16 @@ const flexibleText = z.union([z.string(), z.number()]).nullish();
 const rawPlayerSchema = z.object({
   idPlayer: z.string().min(1),
   strPlayer: z.string().min(1),
+  idTeam: z.string().nullish(),
   strTeam: z.string().nullish(),
   strPosition: z.string().nullish(),
   strNumber: flexibleText,
   strNationality: z.string().nullish(),
+  strBirthLocation: z.string().nullish(),
   dateBorn: z.string().nullish(),
   strHeight: z.string().nullish(),
   strThumb: z.string().nullish(),
+  strCutout: z.string().nullish(),
   strDescriptionEN: z.string().nullish(),
 });
 
@@ -41,13 +44,16 @@ function toPlayer(raw: z.infer<typeof rawPlayerSchema>): Player {
     id: raw.idPlayer,
     name: cleanText(raw.strPlayer) ?? raw.strPlayer,
     team: cleanText(raw.strTeam),
+    teamId: cleanText(raw.idTeam),
     position: cleanText(raw.strPosition),
     number: toText(raw.strNumber),
     nationality: cleanText(raw.strNationality),
+    birthPlace: cleanText(raw.strBirthLocation),
     dateBorn: cleanText(raw.dateBorn),
     height: cleanText(raw.strHeight),
     // Only HTTPS images are used, so no insecure content is loaded.
     imageUrl: isHttpsUrl(raw.strThumb) ? raw.strThumb : undefined,
+    cutoutUrl: isHttpsUrl(raw.strCutout) ? raw.strCutout : undefined,
     description: cleanText(raw.strDescriptionEN),
   };
 }

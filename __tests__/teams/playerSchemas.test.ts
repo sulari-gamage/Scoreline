@@ -54,6 +54,32 @@ describe('parseSinglePlayer', () => {
     expect(player?.nationality).toBe('Italy');
   });
 
+  it('reads the club, birthplace and cutout used by the player page', () => {
+    const player = parseSinglePlayer({
+      players: [
+        {
+          idPlayer: '34146370',
+          strPlayer: 'Lionel Messi',
+          idTeam: '137699',
+          strBirthLocation: 'Rosario, Argentina',
+          strCutout: 'https://example.com/cutout.png',
+        },
+      ],
+    });
+
+    expect(player?.teamId).toBe('137699');
+    expect(player?.birthPlace).toBe('Rosario, Argentina');
+    expect(player?.cutoutUrl).toBe('https://example.com/cutout.png');
+  });
+
+  it('drops a cutout image that is not HTTPS', () => {
+    const player = parseSinglePlayer({
+      players: [{ idPlayer: '1', strPlayer: 'Test', strCutout: 'http://example.com/cutout.png' }],
+    });
+
+    expect(player?.cutoutUrl).toBeUndefined();
+  });
+
   it('returns null when the player is missing', () => {
     expect(parseSinglePlayer({ players: null })).toBeNull();
     expect(parseSinglePlayer({ player: [{ idPlayer: '1', strPlayer: 'Wrong key' }] })).toBeNull();

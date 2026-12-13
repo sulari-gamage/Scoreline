@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingState, Screen, SearchField } from '../..
 import { getErrorMessage } from '../../../services/api/errors';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { minTouchTarget, spacing, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
-import { FilterButtons } from '../components/FilterButtons';
+import { SportPicker } from '../components/SportPicker';
 import { AppHeader } from '../../../components/layout/AppHeader';
 import { HeaderBand } from '../../../components/layout/HeaderBand';
 import { LeagueCard } from '../components/LeagueCard';
@@ -66,7 +66,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
     <View style={styles.header}>
       {isFocused ? <StatusBar barStyle={isDark ? 'dark-content' : 'light-content'} /> : null}
       <HeaderBand overhang={SEARCH_OVERHANG}>
-        <AppHeader onBand />
+        <AppHeader onBand greeting />
         <SearchField
           placeholder="Search leagues, teams and players"
           value={query}
@@ -78,8 +78,8 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
       </HeaderBand>
       {!isSearching ? (
         <>
-          <FilterButtons options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
           <UpcomingEventsBanner events={upcoming.events} />
+          <SportPicker options={HOME_FILTERS} selected={filter} onSelect={setFilter} />
         </>
       ) : null}
     </View>

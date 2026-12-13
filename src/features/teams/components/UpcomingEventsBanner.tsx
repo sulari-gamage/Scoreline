@@ -192,21 +192,21 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingRight: ART_WIDTH,
     paddingVertical: spacing.xl,
     borderRadius: radius.lg,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.banner,
     overflow: 'hidden',
   },
   text: {
     gap: spacing.sm,
   },
   league: {
-    color: colors.onPrimary,
+    color: colors.onBanner,
     opacity: 0.85,
   },
   teams: {
-    color: colors.onPrimary,
+    color: colors.onBanner,
   },
   meta: {
-    color: colors.onPrimary,
+    color: colors.onBanner,
     opacity: 0.85,
   },
   dots: {

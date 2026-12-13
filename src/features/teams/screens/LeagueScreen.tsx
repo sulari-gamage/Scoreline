@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { FilterButtons } from '../components/FilterButtons';
 import { LeagueMatches } from '../components/LeagueMatches';
-import { TeamCard } from '../components/TeamCard';
+import { TeamGridCard } from '../components/TeamGridCard';
 import { useLeagueDirectory } from '../hooks/useLeagueDirectory';
 import { getLeague } from '../leagues';
 import { useGetLeagueTeamsQuery } from '../teamsApi';
@@ -20,6 +20,9 @@ const SECTION_OPTIONS: readonly { id: LeagueSection; label: string }[] = [
 ];
 
 const NO_DESCRIPTION = 'No description is available for this league yet.';
+
+/** Teams are shown as cards, two in each row. */
+const GRID_COLUMNS = 2;
 
 interface FactRowProps {
   label: string;
@@ -45,6 +48,9 @@ function FactRow({ label, value }: FactRowProps) {
 export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League'>) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const { width: windowWidth } = useWindowDimensions();
+  // Two cards per row inside the page padding, with one gap between them.
+  const cardWidth = (windowWidth - spacing.lg * 2 - spacing.md) / GRID_COLUMNS;
   const league = getLeague(route.params.leagueId);
   const [section, setSection] = useState<LeagueSection>('details');
 
@@ -143,10 +149,16 @@ export function LeagueScreen({ route, navigation }: HomeStackScreenProps<'League
       <FlatList<Team>
         data={teamsQuery.isLoading || teamsQuery.isError ? [] : teams}
         keyExtractor={(team) => team.id}
+        numColumns={GRID_COLUMNS}
+        columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.content}
         ListHeaderComponent={header}
         renderItem={({ item }) => (
-          <TeamCard team={item} onPress={() => navigation.navigate('Details', { teamId: item.id })} />
+          <TeamGridCard
+            team={item}
+            width={cardWidth}
+            onPress={() => navigation.navigate('Details', { teamId: item.id })}
+          />
         )}
         ListEmptyComponent={<View style={styles.emptyWrapper}>{teamStatus}</View>}
         refreshControl={
@@ -201,6 +213,9 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   description: {
     color: colors.textSecondary,
     lineHeight: 22,
+  },
+  gridRow: {
+    gap: spacing.md,
   },
   emptyWrapper: {
     paddingVertical: spacing.xl,

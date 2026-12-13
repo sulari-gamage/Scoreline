@@ -13,28 +13,50 @@ const LOGO_SIZE = 40;
 interface AppHeaderProps {
   /** True when the header sits on the coloured band, so its text uses the onPrimary colour. */
   onBand?: boolean;
+  /** True on Home: a large "Hello, name" and a one-line app description replace the app name. */
+  greeting?: boolean;
 }
+
+/** One short line describing the app, shown under the Home greeting. */
+const APP_TAGLINE = 'Your sports, all in one place';
 
 /**
  * Header for the main pages (Home, Favourites, Profile): logo, app name and a
  * welcome line on the left; dark mode toggle and profile shortcut on the right.
+ * With `greeting`, the text is a "Hello" line and the app description instead.
  */
-export function AppHeader({ onBand = false }: AppHeaderProps) {
+export function AppHeader({ onBand = false, greeting = false }: AppHeaderProps) {
   const styles = useThemedStyles(makeStyles);
   const user = useAppSelector(selectDisplayUser);
+  const firstName = user?.firstName ?? 'there';
 
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
         <AppLogo size={LOGO_SIZE} />
-        <View style={styles.textBlock}>
-          <Text style={[typography.label, onBand ? styles.onBand : styles.appName]} numberOfLines={1}>
-            Scoreline
-          </Text>
-          <Text style={[typography.caption, onBand ? styles.onBand : styles.welcome]} numberOfLines={1}>
-            {`Welcome back, ${user?.firstName ?? 'there'}`}
-          </Text>
-        </View>
+        {greeting ? (
+          <View style={styles.textBlock}>
+            <Text
+              style={[typography.title, onBand ? styles.onBand : styles.appName]}
+              numberOfLines={1}
+              accessibilityRole="header"
+            >
+              {`Hello, ${firstName}`}
+            </Text>
+            <Text style={[typography.caption, onBand ? styles.taglineOnBand : styles.welcome]} numberOfLines={2}>
+              {APP_TAGLINE}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.textBlock}>
+            <Text style={[typography.label, onBand ? styles.onBand : styles.appName]} numberOfLines={1}>
+              Scoreline
+            </Text>
+            <Text style={[typography.caption, onBand ? styles.onBand : styles.welcome]} numberOfLines={1}>
+              {`Welcome back, ${firstName}`}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.actions}>
@@ -54,6 +76,10 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   onBand: {
     color: colors.onPrimary,
+  },
+  taglineOnBand: {
+    color: colors.onPrimary,
+    opacity: 0.85,
   },
   row: {
     flex: 1,
