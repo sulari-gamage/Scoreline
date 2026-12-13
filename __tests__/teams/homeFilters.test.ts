@@ -1,4 +1,4 @@
-import { parseLeagueDetails } from '../../src/features/teams/leagueSchemas';
+import { parseLeagueDetails, toYoutubeUrl } from '../../src/features/teams/leagueSchemas';
 import {
   buildLeagueSummaries,
   filterBySport,
@@ -115,5 +115,20 @@ describe('parseLeagueDetails', () => {
   it('returns null for an unexpected payload', () => {
     expect(parseLeagueDetails({ leagues: null })).toBeNull();
     expect(parseLeagueDetails('oops')).toBeNull();
+  });
+});
+
+describe('toYoutubeUrl', () => {
+  it('adds https to the scheme-less links TheSportsDB returns', () => {
+    expect(toYoutubeUrl('www.youtube.com/channel/UCG5qGWdu8nIRZqJ_GgDwQ-w')).toBe(
+      'https://www.youtube.com/channel/UCG5qGWdu8nIRZqJ_GgDwQ-w',
+    );
+    expect(toYoutubeUrl('www.youtube.com/user/NBA')).toBe('https://www.youtube.com/user/NBA');
+  });
+
+  it('rejects links that are not youtube.com or are empty', () => {
+    expect(toYoutubeUrl('www.example.com/youtube.com/x')).toBeUndefined();
+    expect(toYoutubeUrl('')).toBeUndefined();
+    expect(toYoutubeUrl(null)).toBeUndefined();
   });
 });

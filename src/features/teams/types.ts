@@ -11,6 +11,28 @@ export interface Team {
   badgeUrl?: string;
 }
 
+/** One team's line in a league table. */
+export interface Standing {
+  teamId: string;
+  team: string;
+  badgeUrl?: string;
+  rank: number;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalDifference: number;
+  points: number;
+}
+
+/** A league table for the current season, ordered by rank. */
+export interface LeagueTable {
+  season?: string;
+  /** When TheSportsDB last changed the table, as "YYYY-MM-DD HH:MM". */
+  updatedAt?: string;
+  rows: Standing[];
+}
+
 /** A match in the app's own shape. Scores are missing until the match has been played. */
 export interface Match {
   id: string;

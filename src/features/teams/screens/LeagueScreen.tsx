@@ -1,23 +1,29 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
+import { Card, EmptyState, ErrorState, ExpandableText, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { LeagueFavouriteButton } from '../../favourites/components/FavouriteButton';
 import { FilterButtons } from '../components/FilterButtons';
 import { LeagueMatches } from '../components/LeagueMatches';
+import { LeagueStandings } from '../components/LeagueStandings';
+import { LeagueYoutubeCard } from '../components/LeagueYoutubeCard';
 import { TeamGridCard } from '../components/TeamGridCard';
 import { useLeagueDirectory } from '../hooks/useLeagueDirectory';
 import { getLeague, type LeagueId } from '../leagues';
-import { useGetLeagueTeamsQuery } from '../teamsApi';
+import { useGetLeagueTableQuery, useGetLeagueTeamsQuery } from '../teamsApi';
 import type { Team } from '../types';
 
-type LeagueSection = 'details' | 'teams';
+type LeagueSection = 'details' | 'teams' | 'table';
 
 const SECTION_OPTIONS: readonly { id: LeagueSection; label: string }[] = [
   { id: 'details', label: 'Details' },
   { id: 'teams', label: 'Teams' },
+  { id: 'table', label: 'Table' },
 ];
+
+/** How often the open table is fetched again, so it follows results as they come in. */
+const TABLE_REFRESH_MS = 60_000;
 
 const NO_DESCRIPTION = 'No description is available for this league yet.';
 
@@ -66,6 +72,12 @@ export function LeagueScreen({ leagueId, onTeamPress }: LeagueScreenProps) {
 
   const teamsQuery = useGetLeagueTeamsQuery(league.apiName, { skip: section !== 'teams' });
   const teams = useMemo(() => teamsQuery.data ?? [], [teamsQuery.data]);
+  // Polls only while the Table section is open and the app is in front.
+  const tableQuery = useGetLeagueTableQuery(league.idLeague, {
+    skip: section !== 'table',
+    pollingInterval: TABLE_REFRESH_MS,
+    skipPollingIfUnfocused: true,
+  });
 
   if (directory.isLoading) {
     return (
@@ -119,8 +131,40 @@ export function LeagueScreen({ leagueId, onTeamPress }: LeagueScreenProps) {
             <FactRow label="First event" value={summary.firstEvent ?? 'Not available'} />
           </Card>
           <Text style={[typography.heading, styles.sectionTitle]}>About</Text>
-          <Text style={[typography.body, styles.description]}>{summary.description ?? NO_DESCRIPTION}</Text>
+          <ExpandableText text={summary.description ?? NO_DESCRIPTION} style={[typography.body, styles.description]} />
+          {summary.youtubeUrl ? <LeagueYoutubeCard leagueName={league.name} url={summary.youtubeUrl} /> : null}
           <LeagueMatches leagueId={league.idLeague} />
+        </ScrollView>
+      </Screen>
+    );
+  }
+
+  if (section === 'table') {
+    return (
+      <Screen padded={false}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              refreshing={tableQuery.isFetching && !tableQuery.isLoading}
+              onRefresh={() => {
+                tableQuery.refetch();
+              }}
+              tintColor={colors.primary}
+            />
+          }
+        >
+          {header}
+          <LeagueStandings
+            leagueName={league.name}
+            table={tableQuery.data}
+            isLoading={tableQuery.isLoading}
+            error={tableQuery.isError ? tableQuery.error : undefined}
+            onRetry={() => {
+              tableQuery.refetch();
+            }}
+            onTeamPress={onTeamPress}
+          />
         </ScrollView>
       </Screen>
     );

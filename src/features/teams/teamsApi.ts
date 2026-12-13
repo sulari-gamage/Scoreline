@@ -3,8 +3,9 @@ import { REQUEST_TIMEOUT_MS, SPORTS_API_BASE_URL } from '../../config/env';
 import { parseLeagueDetails, type LeagueDetails } from './leagueSchemas';
 import { parseMatches } from './matchSchemas';
 import { parsePlayers, parseSinglePlayer } from './playerSchemas';
+import { parseLeagueTable } from './standingsSchemas';
 import { parseTeams } from './schemas';
-import type { Match, Player, Team } from './types';
+import type { LeagueTable, Match, Player, Team } from './types';
 
 /** Public sports data. Requests carry no credentials. */
 export const teamsApi = createApi({
@@ -44,6 +45,17 @@ export const teamsApi = createApi({
         params: { id: leagueId },
       }),
       transformResponse: (response: unknown) => parseMatches(response),
+    }),
+    /**
+     * Current season table for a league. The free API key covers only some
+     * leagues and the top few rows; other leagues give an empty table.
+     */
+    getLeagueTable: builder.query<LeagueTable, string>({
+      query: (leagueId) => ({
+        url: '/lookuptable.php',
+        params: { l: leagueId },
+      }),
+      transformResponse: (response: unknown) => parseLeagueTable(response),
     }),
     /** Teams whose name contains the text, from any league. */
     searchTeams: builder.query<Team[], string>({
@@ -125,6 +137,7 @@ export const {
   useGetPlayerByIdQuery,
   useGetLeagueUpcomingMatchesQuery,
   useGetLeagueRecentMatchesQuery,
+  useGetLeagueTableQuery,
   useGetUpcomingFixturesQuery,
   useSearchTeamsQuery,
   useSearchPlayersQuery,

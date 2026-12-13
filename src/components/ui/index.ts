@@ -3,6 +3,7 @@ export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
+export { ExpandableText } from './ExpandableText';
 export { LoadingState } from './LoadingState';
 export { Screen } from './Screen';
 export { SearchField } from './SearchField';

@@ -1,4 +1,4 @@
-import { darkColors, equipmentColors, lightColors, type ThemeColors } from './colors';
+import { brandColors, darkColors, equipmentColors, lightColors, type ThemeColors } from './colors';
 import { minTouchTarget, radius, spacing } from './spacing';
 import { typography } from './typography';
 import { ThemeProvider, useTheme, useThemedStyles } from './ThemeProvider';
@@ -16,5 +16,5 @@ export const theme = {
   minTouchTarget,
 } as const;
 
-export { darkColors, equipmentColors, lightColors, minTouchTarget, radius, spacing, ThemeProvider, typography, useTheme, useThemedStyles };
+export { brandColors, darkColors, equipmentColors, lightColors, minTouchTarget, radius, spacing, ThemeProvider, typography, useTheme, useThemedStyles };
 export type { ThemeColors };

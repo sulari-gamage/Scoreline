@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
+import { Card, EmptyState, ErrorState, ExpandableText, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { FavouriteNotesCard } from '../../favourites/components/FavouriteNotesCard';
@@ -86,7 +86,11 @@ export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
               <InfoRow icon="calendar" label="Founded" value={team.founded} />
               <InfoRow icon="user" label="Manager" value={team.manager} />
               {team.description ? (
-                <Text style={[typography.body, styles.description]}>{team.description}</Text>
+                <ExpandableText
+                  text={team.description}
+                  style={[typography.body, styles.descriptionText]}
+                  containerStyle={styles.description}
+                />
               ) : null}
             </Card>
 
@@ -121,9 +125,11 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.lg,
   },
   description: {
-    color: colors.textSecondary,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: spacing.lg,
+  },
+  descriptionText: {
+    color: colors.textSecondary,
   },
 });

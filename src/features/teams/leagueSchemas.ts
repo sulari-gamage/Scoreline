@@ -20,6 +20,8 @@ export interface LeagueDetails {
   badgeUrl?: string;
   /** A wide photo of the league in action (HTTPS only). */
   photoUrl?: string;
+  /** The league's official YouTube channel, as an HTTPS youtube.com link. */
+  youtubeUrl?: string;
 }
 
 const rawLeagueSchema = z.object({
@@ -33,9 +35,28 @@ const rawLeagueSchema = z.object({
   intFormedYear: z.string().nullish(),
   strBadge: z.string().nullish(),
   strFanart1: z.string().nullish(),
+  strYoutube: z.string().nullish(),
 });
 
 const YEAR_PATTERN = /^\d{4}$/;
+
+/** youtube.com, with an optional www. or m. in front, followed by a path. */
+const YOUTUBE_LINK_PATTERN = /^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com(\/[^\s]*)?$/i;
+
+/**
+ * Turns TheSportsDB's YouTube field into a safe link. The API gives links
+ * like "www.youtube.com/user/NBA" without a scheme, so HTTPS is added.
+ * Anything that is not a youtube.com link is dropped, so the app never opens
+ * an unexpected website.
+ */
+export function toYoutubeUrl(value: string | null | undefined): string | undefined {
+  const text = value?.trim();
+  const match = text ? YOUTUBE_LINK_PATTERN.exec(text) : null;
+  if (!match) {
+    return undefined;
+  }
+  return `https://www.youtube.com${match[1] ?? ''}`;
+}
 
 const envelopeSchema = z.object({
   leagues: z.array(z.unknown()).nullish(),
@@ -72,6 +93,7 @@ export function parseLeagueDetails(payload: unknown): LeagueDetails | null {
       formedYear: formedYear && YEAR_PATTERN.test(formedYear) ? formedYear : undefined,
       badgeUrl: isHttpsUrl(raw.strBadge) ? raw.strBadge : undefined,
       photoUrl: isHttpsUrl(raw.strFanart1) ? raw.strFanart1 : undefined,
+      youtubeUrl: toYoutubeUrl(raw.strYoutube),
     };
   }
 

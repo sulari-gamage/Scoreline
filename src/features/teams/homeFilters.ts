@@ -20,6 +20,7 @@ export interface LeagueSummary {
   formedYear?: string;
   badgeUrl?: string;
   photoUrl?: string;
+  youtubeUrl?: string;
 }
 
 /** Joins the configured leagues with the details returned by the API. */
@@ -39,6 +40,7 @@ export function buildLeagueSummaries(
       formedYear: match?.formedYear,
       badgeUrl: match?.badgeUrl,
       photoUrl: match?.photoUrl,
+      youtubeUrl: match?.youtubeUrl,
     };
   });
 }

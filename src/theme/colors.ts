@@ -36,6 +36,12 @@ export const darkColors: ThemeColors = {
   onBanner: '#0B1220',
 };
 
+/** Brand colours of other services, used only next to their own name or logo. They do not change with the theme. */
+export const brandColors = {
+  youtube: '#FF0000',
+  onYoutube: '#FFFFFF',
+} as const;
+
 /**
  * Colours of the sports drawings (balls, trophy, players). They are the real
  * colours of the objects and kits, so they stay the same in light and dark themes.

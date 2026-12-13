@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components/ui';
+import { Card, EmptyState, ErrorState, ExpandableText, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { PlayerFavouriteToggle } from '../../favourites/components/FavouriteToggle';
@@ -88,7 +88,7 @@ function PlayerDetails({ player }: PlayerDetailsProps) {
 
           <Card style={styles.card}>
             <Text style={[typography.heading, styles.sectionTitle]}>About</Text>
-            <Text style={[typography.body, styles.muted]}>{player.description ?? NO_DESCRIPTION}</Text>
+            <ExpandableText text={player.description ?? NO_DESCRIPTION} style={[typography.body, styles.muted]} />
           </Card>
         </View>
       </ScrollView>
