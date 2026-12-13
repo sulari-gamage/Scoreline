@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { REQUEST_TIMEOUT_MS, SPORTS_API_BASE_URL } from '../../config/env';
+import { withRequestLimit } from '../../services/api/requestLimiter';
 import { withRetry } from '../../services/api/retryBaseQuery';
 import { parseLeagueDetails, type LeagueDetails } from './leagueSchemas';
 import { parseMatches } from './matchSchemas';
@@ -9,19 +10,40 @@ import { parseTeams } from './schemas';
 import type { LeagueTable, Match, Player, Team } from './types';
 
 /**
+ * How long, in seconds, data stays cached after no screen is using it.
+ * Going back to a page within this time shows the saved copy without a new
+ * request. Pull to refresh still fetches fresh data.
+ */
+export const CACHE_SECONDS = {
+  /** League, team and player details rarely change. */
+  details: 30 * 60,
+  /** Fixtures and results change during match days. */
+  matches: 5 * 60,
+  /** Search results for the same text. */
+  search: 5 * 60,
+  /** The live table is polled every minute while open, so keep it short. */
+  table: 60,
+} as const;
+
+/**
  * Public sports data. Requests carry no credentials. The free API key allows
- * only a few requests a minute, so refused or dropped requests are retried
- * after a short wait.
+ * only about 30 requests a minute, so:
+ * - only a few requests run at the same time (withRequestLimit),
+ * - refused or dropped requests are retried after a short wait (withRetry),
+ * - data is cached for a while, so moving between pages repeats fewer requests.
  */
 export const teamsApi = createApi({
   reducerPath: 'teamsApi',
   baseQuery: withRetry(
-    fetchBaseQuery({
-      baseUrl: SPORTS_API_BASE_URL,
-      timeout: REQUEST_TIMEOUT_MS,
-      headers: { accept: 'application/json' },
-    }),
+    withRequestLimit(
+      fetchBaseQuery({
+        baseUrl: SPORTS_API_BASE_URL,
+        timeout: REQUEST_TIMEOUT_MS,
+        headers: { accept: 'application/json' },
+      }),
+    ),
   ),
+  keepUnusedDataFor: CACHE_SECONDS.details,
   endpoints: (builder) => ({
     getLeagueTeams: builder.query<Team[], string>({
       query: (league) => ({
@@ -39,6 +61,7 @@ export const teamsApi = createApi({
     }),
     /** Next scheduled matches for a league. The free API key returns only a few. */
     getLeagueUpcomingMatches: builder.query<Match[], string>({
+      keepUnusedDataFor: CACHE_SECONDS.matches,
       query: (leagueId) => ({
         url: '/eventsnextleague.php',
         params: { id: leagueId },
@@ -47,6 +70,7 @@ export const teamsApi = createApi({
     }),
     /** Most recent results for a league. The free API key returns only a few. */
     getLeagueRecentMatches: builder.query<Match[], string>({
+      keepUnusedDataFor: CACHE_SECONDS.matches,
       query: (leagueId) => ({
         url: '/eventspastleague.php',
         params: { id: leagueId },
@@ -58,6 +82,7 @@ export const teamsApi = createApi({
      * leagues and the top few rows; other leagues give an empty table.
      */
     getLeagueTable: builder.query<LeagueTable, string>({
+      keepUnusedDataFor: CACHE_SECONDS.table,
       query: (leagueId) => ({
         url: '/lookuptable.php',
         params: { l: leagueId },
@@ -66,6 +91,7 @@ export const teamsApi = createApi({
     }),
     /** Teams whose name contains the text, from any league. */
     searchTeams: builder.query<Team[], string>({
+      keepUnusedDataFor: CACHE_SECONDS.search,
       query: (text) => ({
         url: '/searchteams.php',
         params: { t: text },
@@ -74,6 +100,7 @@ export const teamsApi = createApi({
     }),
     /** Players whose name contains the text. Each result includes its club. */
     searchPlayers: builder.query<Player[], string>({
+      keepUnusedDataFor: CACHE_SECONDS.search,
       query: (text) => ({
         url: '/searchplayers.php',
         params: { p: text },
@@ -100,6 +127,7 @@ export const teamsApi = createApi({
      * information, so a partial result is still useful.
      */
     getUpcomingFixtures: builder.query<{ leagueId: string; matches: Match[] }[], readonly string[]>({
+      keepUnusedDataFor: CACHE_SECONDS.matches,
       async queryFn(leagueIds, _api, _extra, baseQuery) {
         const responses = await Promise.all(
           leagueIds.map((id) => baseQuery({ url: '/eventsnextleague.php', params: { id } })),
