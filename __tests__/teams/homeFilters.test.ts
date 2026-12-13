@@ -95,7 +95,7 @@ describe('parseLeagueDetails', () => {
     expect(details?.firstEvent).toBeUndefined();
   });
 
-  it('reads the country, founded year, badge and photo', () => {
+  it('reads the country, founded year, and smaller copies of the badge and photo', () => {
     const details = parseLeagueDetails({
       leagues: [
         {
@@ -110,8 +110,8 @@ describe('parseLeagueDetails', () => {
 
     expect(details?.country).toBe('England');
     expect(details?.formedYear).toBe('1992');
-    expect(details?.badgeUrl).toBe('https://r2.thesportsdb.com/images/media/league/badge/a.png');
-    expect(details?.photoUrl).toBe('https://r2.thesportsdb.com/images/media/league/fanart/b.jpg');
+    expect(details?.badgeUrl).toBe('https://r2.thesportsdb.com/images/media/league/badge/a.png/small');
+    expect(details?.photoUrl).toBe('https://r2.thesportsdb.com/images/media/league/fanart/b.jpg/medium');
   });
 
   it('drops images that are not HTTPS and a founded year that is not a year', () => {

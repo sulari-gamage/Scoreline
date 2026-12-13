@@ -27,7 +27,7 @@ These cases come from this project's history.
 5. **Lint and test failures.**
    - The generated code passed the type check but failed ESLint: an unused variable, several `void` promise handlers, and components defined inside render functions. The code was changed to fix these, rather than turning the rules off.
    - The template `App.test.tsx` failed because the navigation packages were not transformed for Jest. The Jest config was updated so Redux Toolkit's ES-module dependency (`immer`) is transformed.
-   - Tests at that point covered the URL helper, the team parser, the favourites reducer, and the note and photo validation (26 tests). There are now 105.
+   - Tests at that point covered the URL helper, the team parser, the favourites reducer, and the note and photo validation (26 tests). There are now 112.
 
 6. **Swiping the sport row selected a sport.** The first scrolling sport picker treated a slow finger drag as a tap: lifting the finger selected the sport where the drag started. The author found this on the emulator. The fix records where the finger first touched, and ignores the tap if the finger moved more than 10 points or the row was dragged.
 

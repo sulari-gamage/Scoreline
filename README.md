@@ -29,19 +29,34 @@ So i have to create Sports domain, personal notes and photos twist.
   - Edit your display name and email (kept on this device).
   - Turn team badges on or off, and choose whether to confirm before signing out.
   - **Dark mode** (bonus) is remembered after a restart.
-- **Rate-limit handling:** TheSportsDB allows about 30 requests a minute. Rejected or failed requests are retried after 2, 5 and 10 seconds. If some leagues still fail, the others are shown anyway. If all of them fail, the app explains that there were too many requests.
+- **Low data use:** images are most of the data the app downloads. The app asks TheSportsDB for smaller copies sized for the screen: `/small` (about 250 px) for team and league badges, and `/medium` (about 500 px) for league photos and player pictures. This cuts image data by about two thirds. For example, a team badge goes from about 128 KB to 46 KB, and a player picture from about 304 KB to 139 KB.
+- **Rate-limit handling:** TheSportsDB allows about 30 requests a minute. To stay under it:
+  - At most 3 requests run at the same time. The rest wait their turn instead of arriving in one burst.
+  - Data is cached: league, team and player details for 30 minutes, and matches and search results for 5 minutes. Going back to a page doesn't fetch it again, and pull to refresh still gets fresh data.
+  - Rejected or failed requests are retried after 2, 5 and 10 seconds.
+  - If some leagues still fail, the others are shown anyway. If all of them fail, the app explains that there were too many requests.
 
 ## Screenshots
 
-Screenshots are stored in `docs/screenshots/`.
+All screenshots are stored in `docs/screenshots/`. They were taken on an Android emulator. The profile name was changed to "Sulari Gamage" with the in-app Edit profile screen.
 
-| Login | Home | League details | Team details |
-| --- | --- | --- | --- |
-| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![League details](docs/screenshots/league.png) | ![Team details](docs/screenshots/details.png) |
+### Required screens
 
-| Favourites | Notes and photo (twist) | League table | Dark mode |
-| --- | --- | --- | --- |
-| ![Favourites](docs/screenshots/favourites.png) | ![Notes and photo](docs/screenshots/notes.png) | ![League table](docs/screenshots/table.png) | ![Dark mode](docs/screenshots/dark.png) |
+| Login | Home | Details | Favourites | Notes and photo (twist) |
+| --- | --- | --- | --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Team details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Notes and photo](docs/screenshots/notes.png) |
+
+The twist screenshot shows a photo taken with the camera and a saved note on a favourite team. Both were still there after a full app restart.
+
+### More screens
+
+| League details | Live league table | Player details |
+| --- | --- | --- |
+| ![League details](docs/screenshots/league.png) | ![League table](docs/screenshots/table.png) | ![Player details](docs/screenshots/player.png) |
+
+| Profile | Dark mode (bonus) |
+| --- | --- |
+| ![Profile](docs/screenshots/profile.png) | ![Dark mode](docs/screenshots/dark.png) |
 
 ## Tech stack
 
@@ -65,7 +80,8 @@ Screens (features/*/screens)
    ▼
 Redux store (store/)
    ├── RTK Query APIs ── authApi (DummyJSON), teamsApi (TheSportsDB)
-   │        └── withRetry(fetchBaseQuery): retries rate limits and network errors
+   │        └── withRetry(withRequestLimit(fetchBaseQuery)):
+   │              max 3 requests at once, retries rate limits and network errors
    ├── auth, favourites, profile, settings slices (pure reducers)
    └── listener middleware ── saves favourites, profile and settings to MMKV
                               after each change
@@ -127,7 +143,7 @@ npm run android      # terminal 2: build and run on an emulator or device
 Other commands:
 
 ```sh
-npm test             # Jest unit tests (105 tests)
+npm test             # Jest unit tests (112 tests)
 npm run lint         # ESLint
 npx tsc --noEmit     # TypeScript type check
 ```
@@ -167,20 +183,51 @@ API addresses are in `src/config/env.ts`. The file contains no secrets.
 
 ## Key decisions
 
-> **To the author:** the brief asks for these in your own words. Rewrite each point before you submit, and delete this note.
+While building the app I asked myself five main questions. These are my answers.
 
-- **Redux Toolkit with RTK Query:** server data is handled by RTK Query. Favourites, notes, profile and settings are local state, saved by listener middleware, so the reducers stay pure and testable.
-- **Keychain for the token, MMKV for everything else:** the token is sensitive and needs hardware-backed storage. Favourites, notes and photos are not secrets, and MMKV is fast enough for them.
-- **Photos as data URIs:** photos are resized, compressed and stored as small base64 strings next to the note. This keeps the storage model simple, and the size limit keeps reads fast.
-- **One notes card for leagues, teams and players:** a single `FavouriteNotesCard` takes the favourite's kind and ID. All three kinds share the same validation, storage and UI.
-- **Retry inside the base query:** the free API key is rate-limited. Retrying in one wrapper covers every endpoint, and showing partial results is better than a blank screen.
-- **Feature folders:** each feature owns its screens, components and state, so changes stay local.
+### 1. Technology: why did I use RTK Query instead of writing thunks?
+
+- **Less code to write.** Most of my app reads data from TheSportsDB: leagues, teams, players, matches and the league table. With thunks, I would have to write the loading, error and caching logic by hand for every request. RTK Query gives me all of that from one endpoint definition, plus hooks like `useGetLeagueTableQuery`.
+- **Polling and refetching are built in.** For the live league table I only had to set a 60-second `pollingInterval`. Pull to refresh only needed `refetch`.
+- **One place for retries.** The free API key is rate-limited. I wrapped the base query in one `withRetry` function, so every request retries automatically and I didn't have to change each screen.
+- **Thunks only where they fit.** I still use thunks for sign-in, sign-out and session restore, because those also need to read and write the Keychain, not just call an API.
+
+### 2. Tech stack: how did I structure the folders, and where is each kind of data stored?
+
+- **Folders by feature.** I grouped the code by feature (`auth`, `teams`, `favourites`, `profile`, `settings`) instead of by file type. Each feature has its own screens, components, schemas and Redux slice. When I added notes for leagues and players, almost all the changes stayed inside the `favourites` folder.
+- **Shared code is separate.** Code that every feature uses is kept apart: UI components in `components/ui`, and storage, camera and API helpers in `services`.
+- **Storage depends on how sensitive the data is.** The login token is the only secret, so it goes in the Keychain. Favourites, notes, photos, profile and settings are not secret, so I store them in MMKV, which is fast and simple.
+- **Pure reducers.** Saving to MMKV is done by listener middleware, so I can test the reducers in Jest without any native modules.
+
+### 3. Feature: how does my twist (personal notes and photos) work?
+
+- **Only for saved items.** A note and a photo can only be added to something the user has saved. So the "My notes" card only appears on a league, team or player page after it is added to favourites. I built one `FavouriteNotesCard` component that takes the type and ID, so all three pages share the same code.
+- **Validation and photo storage.** Notes are limited to 280 characters. Photos must be JPEG or PNG and under about 750 KB. The photo is resized and stored as a small base64 string next to the note, so both are saved together.
+- **Survives restarts.** Everything is saved to MMKV and checked with Zod when the app starts, so notes and photos are still there after a restart. Bad or corrupted data is thrown away instead of crashing the app.
+- **Camera permission.** The app only asks for camera permission when the user taps "Take photo". If the user denies it, the app shows a message. If it is blocked, the app offers to open Settings. The photo library needs no extra permission on modern Android.
+- **Edit or remove.** The user can change or remove the photo and edit the note at any time.
+
+### 4. Problem: why does the app sometimes take a few seconds to load and show "Try again", and what did I do about it?
+
+- **The cause.** I use TheSportsDB's free API key, which allows only about 30 requests a minute. Opening Home sent 12 requests at once, and each league, team or player page added more. The cache was also cleared after 60 seconds, so going back to a page fetched it again. When the limit was reached, the server refused requests. The app retried after 2, 5 and 10 seconds, which caused the wait, and showed "Try again" if the limit was still active.
+- **Fewer repeat requests.** I keep data in the cache longer: 30 minutes for league, team and player details, because they rarely change, and 5 minutes for matches and search results. Going back to a page now shows the saved copy instantly. Pull to refresh and the live table's 1-minute refresh still get fresh data.
+- **No more bursts.** I added a small request limiter (`withRequestLimit`), so at most 3 requests run at the same time and the rest wait their turn. It sits inside the retry wrapper, so a request waiting to retry doesn't block the others.
+- **Still friendly when it happens.** If the limit is reached anyway, the app retries automatically. Home still shows the leagues that loaded, and only if everything fails does the user see "Too many requests right now. Please wait a minute and try again." with a Try again button.
+- **Tested.** Jest tests check that no more than 3 requests ever run at once and that a failed request doesn't block the queue. On the emulator, a league page reopened after 75 seconds came from the cache without loading again.
+
+### 5. Data usage: how much mobile data does my app use, and how did I reduce it?
+
+- **Where the data goes.** I measured the downloads. The sports data itself is small: a league's details are about 19 KB, a whole league's team list about 42 KB, and the league table about 1 KB. The images were the real cost. The app loaded full-size originals: about 128 KB per team badge, 182 KB per league photo and 304 KB per player picture, even though they are shown much smaller. A first look at Home, one league's teams and one player used about 5 MB, and over 95% of that was images.
+- **Smaller images.** TheSportsDB gives smaller copies of each image when you add a size to the end of the link. I wrote a small helper, `sizedImageUrl`, that asks for `/small` (about 250 px) for badges and `/medium` (about 500 px) for league photos and player pictures. 250 px matches the largest size a badge is shown at, so badges still look sharp. A badge is now about 46 KB and a player picture about 139 KB, so the same browse uses about 1.5–2 MB instead of 5 MB.
+- **One place to change it.** I apply the sizes in the schema files that read the API data, so every screen gets smaller images without changing any screen. The helper only changes TheSportsDB image links and keeps a size the API already chose, such as `/tiny` on the league table badges.
+- **Other things that keep data low.** Data is cached for 30 minutes, so going back to a page doesn't download it again. The live table only refreshes while it is on screen, at about 1 KB a minute. Search waits until the user stops typing. Android also keeps downloaded images on the device, so they are not downloaded again.
+- **Tested.** Jest tests check that the size is added, that an existing size is kept, and that links from other sites are left alone. On the emulator, badges, league photos and the player picture still looked sharp.
 
 ## Known limitations
 
 - **Android only:** Android is the tested platform. The iOS project has no camera or photo-library usage text in `Info.plist` yet, so the camera will not work on iOS until that is added.
 - **League table:** with the free API key, `lookuptable.php` returns only the top 5 rows, and only for some leagues (for example the Premier League). Other leagues show a "No table available" message.
-- **Rate limit:** opening many screens quickly can hit TheSportsDB's limit. The app retries, but the user may still need to wait a minute.
+- **Rate limit:** the cache and the request limit make it much less likely, but opening many new screens very quickly can still hit TheSportsDB's limit. The app retries, but the user may still need to wait a minute.
 - **Demo accounts:** the DummyJSON login is a demo service. New accounts cannot sign in.
 - **Photo storage:** photos are stored inside the app, so they are lost if the app is uninstalled.
 - **Change password** is not available. The demo sign-in service does not store a new password, so a change would not take effect.
