@@ -1,9 +1,11 @@
 import {
   emptyFavourites,
   favouriteAdded,
+  favouriteDetailsUpdated,
   favouritesReducer,
   leagueFavouriteAdded,
   leagueFavouriteRemoved,
+  notesCleared,
   playerFavouriteAdded,
   playerFavouriteRemoved,
 } from '../../src/features/favourites/favouritesSlice';
@@ -79,5 +81,51 @@ describe('stored league and player favourites', () => {
   it('accepts a valid saved player', () => {
     const result = favouritePlayersFileSchema.safeParse({ [saka.id]: { player: saka, savedAt: SAVED_AT } });
     expect(result.success).toBe(true);
+  });
+});
+
+const PHOTO = 'data:image/png;base64,AAAA';
+
+describe('notes and photos on league and player favourites', () => {
+  const saved = [
+    leagueFavouriteAdded({ leagueId: 'ipl', savedAt: SAVED_AT }),
+    playerFavouriteAdded({ player: saka, savedAt: SAVED_AT }),
+  ].reduce(favouritesReducer, emptyFavourites);
+
+  it('attaches, edits and removes a note and photo on a league and a player', () => {
+    let state = favouritesReducer(saved, favouriteDetailsUpdated({ kind: 'leagues', id: 'ipl', note: 'Finals night', photoUri: PHOTO }));
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'players', id: saka.id, note: 'Star man' }));
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'players', id: saka.id, note: 'Captain one day' }));
+
+    expect(state.leagues.ipl).toMatchObject({ note: 'Finals night', photoUri: PHOTO });
+    expect(state.players[saka.id].note).toBe('Captain one day');
+
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'leagues', id: 'ipl', note: null, photoUri: null }));
+    expect(state.leagues.ipl.note).toBeUndefined();
+    expect(state.leagues.ipl.photoUri).toBeUndefined();
+  });
+
+  it('ignores notes for items that are not saved, and keeps kinds apart', () => {
+    const state = favouritesReducer(saved, favouriteDetailsUpdated({ kind: 'leagues', id: 'nba', note: 'Not saved' }));
+    const wrongKind = favouritesReducer(saved, favouriteDetailsUpdated({ kind: 'teams', id: saka.id, note: 'Wrong list' }));
+
+    expect(state).toEqual(saved);
+    expect(wrongKind).toEqual(saved);
+  });
+
+  it('clears notes and photos of every kind but keeps the favourites', () => {
+    let state = favouritesReducer(saved, favouriteDetailsUpdated({ kind: 'leagues', id: 'ipl', note: 'A' }));
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'players', id: saka.id, photoUri: PHOTO }));
+    const cleared = favouritesReducer(state, notesCleared());
+
+    expect(cleared).toEqual(saved);
+  });
+
+  it('accepts stored league and player notes, and rejects an over-long note or a bad photo', () => {
+    expect(favouriteLeaguesFileSchema.safeParse({ ipl: { leagueId: 'ipl', savedAt: SAVED_AT, note: 'Hi', photoUri: PHOTO } }).success).toBe(true);
+    expect(favouriteLeaguesFileSchema.safeParse({ ipl: { leagueId: 'ipl', savedAt: SAVED_AT, note: 'x'.repeat(281) } }).success).toBe(false);
+    expect(
+      favouritePlayersFileSchema.safeParse({ [saka.id]: { player: saka, savedAt: SAVED_AT, photoUri: 'data:image/gif;base64,AAAA' } }).success,
+    ).toBe(false);
   });
 });

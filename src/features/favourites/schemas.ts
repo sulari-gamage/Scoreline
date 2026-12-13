@@ -18,11 +18,16 @@ const teamSchema = z.object({
   badgeUrl: httpsUrl.optional(),
 });
 
+/** Note and photo fields, shared by every kind of favourite. */
+const personalNotesFields = {
+  note: z.string().max(MAX_NOTE_LENGTH).optional(),
+  photoUri: z.string().refine(isAllowedPhotoDataUri).optional(),
+};
+
 const favouriteEntrySchema = z.object({
   team: teamSchema,
   savedAt: z.string(),
-  note: z.string().max(MAX_NOTE_LENGTH).optional(),
-  photoUri: z.string().refine(isAllowedPhotoDataUri).optional(),
+  ...personalNotesFields,
 });
 
 /** Saved teams. */
@@ -34,6 +39,7 @@ export const favouriteLeaguesFileSchema = z.record(
   z.object({
     leagueId: z.enum(LEAGUE_IDS),
     savedAt: z.string(),
+    ...personalNotesFields,
   }),
 );
 
@@ -49,5 +55,6 @@ export const favouritePlayersFileSchema = z.record(
       imageUrl: httpsUrl.optional(),
     }),
     savedAt: z.string(),
+    ...personalNotesFields,
   }),
 );

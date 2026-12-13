@@ -21,7 +21,7 @@ describe('notesCleared', () => {
     );
     state = favouritesReducer(
       state,
-      favouriteDetailsUpdated({ teamId: '1', note: 'Note', photoUri: 'data:image/png;base64,AAAA' }),
+      favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Note', photoUri: 'data:image/png;base64,AAAA' }),
     );
 
     const cleared = favouritesReducer(state, notesCleared());

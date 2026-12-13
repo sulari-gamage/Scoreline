@@ -1,5 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '../../store';
+import type { FavouriteKind, PersonalNotes } from './types';
 
 const selectFavouriteTeams = (state: RootState) => state.favourites.teams;
 const selectFavouriteLeagues = (state: RootState) => state.favourites.leagues;
@@ -36,6 +37,15 @@ export const selectIsFavouriteLeague = (leagueId: string) => (state: RootState) 
 
 export const selectIsFavouritePlayer = (playerId: string) => (state: RootState) =>
   Boolean(state.favourites.players[playerId]);
+
+/**
+ * The note and photo of a saved league, team or player, or undefined when the
+ * item is not a favourite (notes are only kept for favourites).
+ */
+export const selectFavouriteNotes =
+  (kind: FavouriteKind, id: string) =>
+  (state: RootState): PersonalNotes | undefined =>
+    state.favourites[kind][id];
 
 /** The saved entry for a team, or undefined when the team is not a favourite. */
 export const selectFavouriteEntry = (teamId: string) => (state: RootState) =>

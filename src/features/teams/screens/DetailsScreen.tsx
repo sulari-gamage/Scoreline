@@ -95,7 +95,7 @@ export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
             </Card>
 
             <FavouriteToggle team={team} />
-            <FavouriteNotesCard teamId={team.id} />
+            <FavouriteNotesCard kind="teams" id={team.id} />
           </>
         ) : (
           <TeamPlayers teamId={team.id} teamName={team.name} onPlayerPress={onPlayerPress} />

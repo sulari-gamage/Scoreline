@@ -4,6 +4,7 @@ import { Card, EmptyState, ErrorState, ExpandableText, LoadingState, Screen } fr
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors, useTheme } from '../../../theme';
 import { LeagueFavouriteButton } from '../../favourites/components/FavouriteButton';
+import { FavouriteNotesCard } from '../../favourites/components/FavouriteNotesCard';
 import { FilterButtons } from '../components/FilterButtons';
 import { LeagueMatches } from '../components/LeagueMatches';
 import { LeagueStandings } from '../components/LeagueStandings';
@@ -133,6 +134,7 @@ export function LeagueScreen({ leagueId, onTeamPress }: LeagueScreenProps) {
           <Text style={[typography.heading, styles.sectionTitle]}>About</Text>
           <ExpandableText text={summary.description ?? NO_DESCRIPTION} style={[typography.body, styles.description]} />
           {summary.youtubeUrl ? <LeagueYoutubeCard leagueName={league.name} url={summary.youtubeUrl} /> : null}
+          <FavouriteNotesCard kind="leagues" id={league.id} />
           <LeagueMatches leagueId={league.idLeague} />
         </ScrollView>
       </Screen>

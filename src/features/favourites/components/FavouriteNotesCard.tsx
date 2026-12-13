@@ -10,21 +10,32 @@ import {
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { minTouchTarget, radius, spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { favouriteDetailsUpdated } from '../favouritesSlice';
-import { selectFavouriteEntry } from '../selectors';
+import { selectFavouriteNotes } from '../selectors';
+import type { FavouriteKind } from '../types';
 import { MAX_NOTE_LENGTH, noteSchema } from '../validation';
 
+/** The word used for each kind of favourite in the card's text. */
+const SUBJECT: Record<FavouriteKind, string> = {
+  leagues: 'league',
+  teams: 'team',
+  players: 'player',
+};
+
 interface FavouriteNotesCardProps {
-  teamId: string;
+  kind: FavouriteKind;
+  /** League, team or player ID, matching the kind. */
+  id: string;
 }
 
 /**
- * Personal note and photo for a saved team. Renders nothing when the team is
- * not a favourite, because notes are only kept for saved teams.
+ * Personal note and photo for a saved league, team or player. Renders nothing
+ * when the item is not a favourite, because notes are only kept for favourites.
  */
-export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
+export function FavouriteNotesCard({ kind, id }: FavouriteNotesCardProps) {
   const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
-  const entry = useAppSelector(selectFavouriteEntry(teamId));
+  const entry = useAppSelector(selectFavouriteNotes(kind, id));
+  const subject = SUBJECT[kind];
   const [noteDraft, setNoteDraft] = useState(entry?.note ?? '');
   const [noteError, setNoteError] = useState<string | undefined>();
   const [isSaved, setIsSaved] = useState(false);
@@ -44,19 +55,19 @@ export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
 
     setNoteError(undefined);
     setNoteDraft(result.data);
-    dispatch(favouriteDetailsUpdated({ teamId, note: result.data }));
+    dispatch(favouriteDetailsUpdated({ kind, id, note: result.data }));
     setIsSaved(true);
   };
 
   const applyPhotoResult = (result: PickPhotoResult) => {
     switch (result.status) {
       case 'ok':
-        dispatch(favouriteDetailsUpdated({ teamId, photoUri: result.photoUri }));
+        dispatch(favouriteDetailsUpdated({ kind, id, photoUri: result.photoUri }));
         return;
       case 'cancelled':
         return;
       case 'denied':
-        Alert.alert('Permission needed', 'Allow camera access to take a photo for this team.');
+        Alert.alert('Permission needed', `Allow camera access to take a photo for this ${subject}.`);
         return;
       case 'blocked':
         Alert.alert('Permission blocked', 'Enable camera access in Settings to take a photo.', [
@@ -94,7 +105,7 @@ export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
   };
 
   const removePhoto = () => {
-    dispatch(favouriteDetailsUpdated({ teamId, photoUri: null }));
+    dispatch(favouriteDetailsUpdated({ kind, id, photoUri: null }));
   };
 
   return (
@@ -106,7 +117,7 @@ export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
           source={{ uri: entry.photoUri }}
           style={styles.photo}
           resizeMode="cover"
-          accessibilityLabel="Your photo of this team"
+          accessibilityLabel={`Your photo of this ${subject}`}
         />
       ) : null}
 
@@ -129,7 +140,7 @@ export function FavouriteNotesCard({ teamId }: FavouriteNotesCardProps) {
           setNoteDraft(text);
           setIsSaved(false);
         }}
-        placeholder="Why you follow this team…"
+        placeholder={`Why you follow this ${subject}…`}
         multiline
         maxLength={MAX_NOTE_LENGTH}
         textAlignVertical="top"

@@ -1,19 +1,23 @@
 import type { LeagueId } from '../teams/leagues';
 import type { Team } from '../teams/types';
 
-/** A team the user saved. */
-export interface FavouriteEntry {
-  team: Team;
-  /** ISO timestamp, used to sort the list newest first. */
-  savedAt: string;
+/** The personal note and photo any favourite can carry (the app's twist). */
+export interface PersonalNotes {
   /** Personal note, at most MAX_NOTE_LENGTH characters. */
   note?: string;
   /** Personal photo as a size-limited JPEG or PNG data URI. */
   photoUri?: string;
 }
 
+/** A team the user saved. */
+export interface FavouriteEntry extends PersonalNotes {
+  team: Team;
+  /** ISO timestamp, used to sort the list newest first. */
+  savedAt: string;
+}
+
 /** A league the user saved. Names and sports come from the app's league list, so only the ID is kept. */
-export interface FavouriteLeague {
+export interface FavouriteLeague extends PersonalNotes {
   leagueId: LeagueId;
   savedAt: string;
 }
@@ -28,7 +32,7 @@ export interface SavedPlayer {
 }
 
 /** A player the user saved. */
-export interface FavouritePlayer {
+export interface FavouritePlayer extends PersonalNotes {
   player: SavedPlayer;
   savedAt: string;
 }

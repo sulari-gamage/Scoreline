@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, EmptyState, ErrorState, ExpandableText, LoadingState, Screen } from '../../../components/ui';
 import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
+import { FavouriteNotesCard } from '../../favourites/components/FavouriteNotesCard';
 import { PlayerFavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { InfoRow } from '../components/InfoRow';
 import { PlayerHero } from '../components/PlayerHero';
@@ -90,6 +91,8 @@ function PlayerDetails({ player }: PlayerDetailsProps) {
             <Text style={[typography.heading, styles.sectionTitle]}>About</Text>
             <ExpandableText text={player.description ?? NO_DESCRIPTION} style={[typography.body, styles.muted]} />
           </Card>
+
+          <FavouriteNotesCard kind="players" id={player.id} />
         </View>
       </ScrollView>
     </Screen>

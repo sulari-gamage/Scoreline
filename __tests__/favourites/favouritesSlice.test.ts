@@ -40,7 +40,7 @@ describe('favourites reducer', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
     const state = favouritesReducer(
       withTeam,
-      favouriteDetailsUpdated({ teamId: '1', note: 'Gunners for life', photoUri: PHOTO }),
+      favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Gunners for life', photoUri: PHOTO }),
     );
 
     expect(state.teams['1'].note).toBe('Gunners for life');
@@ -51,9 +51,9 @@ describe('favourites reducer', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
     const withDetails = favouritesReducer(
       withTeam,
-      favouriteDetailsUpdated({ teamId: '1', note: 'Note', photoUri: PHOTO }),
+      favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Note', photoUri: PHOTO }),
     );
-    const cleared = favouritesReducer(withDetails, favouriteDetailsUpdated({ teamId: '1', note: null, photoUri: null }));
+    const cleared = favouritesReducer(withDetails, favouriteDetailsUpdated({ kind: 'teams', id: '1', note: null, photoUri: null }));
 
     expect(cleared.teams['1'].note).toBeUndefined();
     expect(cleared.teams['1'].photoUri).toBeUndefined();
@@ -61,8 +61,8 @@ describe('favourites reducer', () => {
 
   it('leaves a field unchanged when it is not in the payload', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
-    const withNote = favouritesReducer(withTeam, favouriteDetailsUpdated({ teamId: '1', note: 'Keep me' }));
-    const withPhoto = favouritesReducer(withNote, favouriteDetailsUpdated({ teamId: '1', photoUri: PHOTO }));
+    const withNote = favouritesReducer(withTeam, favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Keep me' }));
+    const withPhoto = favouritesReducer(withNote, favouriteDetailsUpdated({ kind: 'teams', id: '1', photoUri: PHOTO }));
 
     expect(withPhoto.teams['1'].note).toBe('Keep me');
     expect(withPhoto.teams['1'].photoUri).toBe(PHOTO);
@@ -70,7 +70,7 @@ describe('favourites reducer', () => {
 
   it('ignores note updates for teams that are not saved', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
-    const state = favouritesReducer(withTeam, favouriteDetailsUpdated({ teamId: '2', note: 'Not saved' }));
+    const state = favouritesReducer(withTeam, favouriteDetailsUpdated({ kind: 'teams', id: '2', note: 'Not saved' }));
 
     expect(state.teams['2']).toBeUndefined();
     expect(Object.keys(state.teams)).toEqual(['1']);

@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { LeagueId } from '../teams/leagues';
 import type { Team } from '../teams/types';
-import type { FavouritesState, SavedPlayer } from './types';
+import type { FavouriteKind, FavouritesState, PersonalNotes, SavedPlayer } from './types';
 
 export const emptyFavourites: FavouritesState = { teams: {}, leagues: {}, players: {} };
 
@@ -21,13 +21,35 @@ export interface PlayerFavouriteAddedPayload {
 }
 
 /**
- * Note and photo for a saved team. `undefined` leaves a field unchanged;
- * `null` or an empty string clears it.
+ * Note and photo for a saved league, team or player. `undefined` leaves a
+ * field unchanged; `null` or an empty string clears it.
  */
 export interface FavouriteDetailsPayload {
-  teamId: string;
+  kind: FavouriteKind;
+  /** League, team or player ID, matching the kind. */
+  id: string;
   note?: string | null;
   photoUri?: string | null;
+}
+
+/** Sets or clears one field of a note. */
+function applyField(entry: PersonalNotes, field: keyof PersonalNotes, value: string | null | undefined) {
+  if (value === undefined) {
+    return;
+  }
+  if (value) {
+    entry[field] = value;
+  } else {
+    delete entry[field];
+  }
+}
+
+/** Removes the note and photo from every entry of a list. */
+function clearNotes(entries: Record<string, PersonalNotes>) {
+  for (const entry of Object.values(entries)) {
+    delete entry.note;
+    delete entry.photoUri;
+  }
 }
 
 /**
@@ -72,37 +94,22 @@ const favouritesSlice = createSlice({
       delete state.players[action.payload];
     },
 
-    /** Updates the note or photo of a saved team. Unknown teams are ignored. */
+    /** Updates the note or photo of a saved league, team or player. Items that are not saved are ignored. */
     favouriteDetailsUpdated(state, action: PayloadAction<FavouriteDetailsPayload>) {
-      const { teamId, note, photoUri } = action.payload;
-      const entry = state.teams[teamId];
+      const { kind, id, note, photoUri } = action.payload;
+      const entry: PersonalNotes | undefined = state[kind][id];
       if (!entry) {
         return;
       }
-
-      if (note !== undefined) {
-        if (note) {
-          entry.note = note;
-        } else {
-          delete entry.note;
-        }
-      }
-
-      if (photoUri !== undefined) {
-        if (photoUri) {
-          entry.photoUri = photoUri;
-        } else {
-          delete entry.photoUri;
-        }
-      }
+      applyField(entry, 'note', note);
+      applyField(entry, 'photoUri', photoUri);
     },
 
-    /** Removes every note and photo but keeps the saved teams. */
+    /** Removes every note and photo but keeps all saved leagues, teams and players. */
     notesCleared(state) {
-      for (const entry of Object.values(state.teams)) {
-        delete entry.note;
-        delete entry.photoUri;
-      }
+      clearNotes(state.teams);
+      clearNotes(state.leagues);
+      clearNotes(state.players);
     },
   },
 });
