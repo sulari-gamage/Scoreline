@@ -8,7 +8,7 @@ interface ProfileStatsProps {
   personalCount: number;
 }
 
-/** Two summary numbers: all favourites (leagues, teams and players), and saved teams that have a note or photo. */
+/** Two summary numbers: all favourites (leagues, teams and players), and saved leagues, teams and players that have a note or photo. */
 export function ProfileStats({ savedCount, personalCount }: ProfileStatsProps) {
   const styles = useThemedStyles(makeStyles);
   return (

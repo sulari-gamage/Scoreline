@@ -124,7 +124,7 @@ export function LeagueScreen({ leagueId, onTeamPress }: LeagueScreenProps) {
   if (section === 'details') {
     return (
       <Screen padded={false}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {header}
           <Card style={styles.factsCard}>
             <FactRow label="Sport" value={summary.sportName} />

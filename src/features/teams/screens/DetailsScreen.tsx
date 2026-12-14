@@ -69,7 +69,7 @@ export function DetailsScreen({ teamId, onPlayerPress }: DetailsScreenProps) {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Card style={styles.hero}>
           <TeamBadge uri={team.badgeUrl} size={96} />
           <Text style={[typography.title, styles.name]}>{team.name}</Text>

@@ -73,7 +73,7 @@ function PlayerDetails({ player }: PlayerDetailsProps) {
 
   return (
     <Screen padded={false} edges={UNDER_HEADER_EDGES}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <PlayerHero player={player} badgeUrl={club.data?.badgeUrl} />
 
         <View style={styles.sections}>

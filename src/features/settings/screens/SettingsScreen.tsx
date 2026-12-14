@@ -5,7 +5,7 @@ import { APP_VERSION } from '../../../config/env';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import { notesCleared } from '../../favourites/favouritesSlice';
-import { selectFavouriteList } from '../../favourites/selectors';
+import { selectPersonalNotesCount } from '../../favourites/selectors';
 import { SettingRow } from '../components/SettingRow';
 import { selectConfirmSignOut, selectDarkMode, selectShowTeamBadges } from '../selectors';
 import { settingsUpdated } from '../settingsSlice';
@@ -17,9 +17,7 @@ export function SettingsScreen() {
   const showBadges = useAppSelector(selectShowTeamBadges);
   const confirmSignOut = useAppSelector(selectConfirmSignOut);
   const darkMode = useAppSelector(selectDarkMode);
-  const favourites = useAppSelector(selectFavouriteList);
-
-  const personalCount = favourites.filter((entry) => entry.note || entry.photoUri).length;
+  const personalCount = useAppSelector(selectPersonalNotesCount);
 
   const confirmClearNotes = () => {
     Alert.alert(

@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { LeagueId } from '../teams/leagues';
 import type { Team } from '../teams/types';
 import type { FavouriteKind, FavouritesState, PersonalNotes, SavedPlayer } from './types';
+import { MAX_NOTES } from './validation';
 
 export const emptyFavourites: FavouritesState = { teams: {}, leagues: {}, players: {} };
 
@@ -20,34 +21,35 @@ export interface PlayerFavouriteAddedPayload {
   savedAt: string;
 }
 
-/**
- * Note and photo for a saved league, team or player. `undefined` leaves a
- * field unchanged; `null` or an empty string clears it.
- */
-export interface FavouriteDetailsPayload {
+/** Identifies one saved league, team or player. */
+interface FavouriteTarget {
   kind: FavouriteKind;
   /** League, team or player ID, matching the kind. */
   id: string;
-  note?: string | null;
+}
+
+/**
+ * Photo for a saved league, team or player. `undefined` leaves it unchanged;
+ * `null` or an empty string removes it.
+ */
+export interface FavouriteDetailsPayload extends FavouriteTarget {
   photoUri?: string | null;
 }
 
-/** Sets or clears one field of a note. */
-function applyField(entry: PersonalNotes, field: keyof PersonalNotes, value: string | null | undefined) {
-  if (value === undefined) {
-    return;
-  }
-  if (value) {
-    entry[field] = value;
-  } else {
-    delete entry[field];
-  }
+/** A new note, already checked with noteSchema. */
+export interface FavouriteNoteAddedPayload extends FavouriteTarget {
+  note: string;
+}
+
+/** The position of the note to delete in the notes list. */
+export interface FavouriteNoteRemovedPayload extends FavouriteTarget {
+  index: number;
 }
 
 /** Removes the note and photo from every entry of a list. */
 function clearNotes(entries: Record<string, PersonalNotes>) {
   for (const entry of Object.values(entries)) {
-    delete entry.note;
+    delete entry.notes;
     delete entry.photoUri;
   }
 }
@@ -94,15 +96,44 @@ const favouritesSlice = createSlice({
       delete state.players[action.payload];
     },
 
-    /** Updates the note or photo of a saved league, team or player. Items that are not saved are ignored. */
+    /** Updates the photo of a saved league, team or player. Items that are not saved are ignored. */
     favouriteDetailsUpdated(state, action: PayloadAction<FavouriteDetailsPayload>) {
-      const { kind, id, note, photoUri } = action.payload;
+      const { kind, id, photoUri } = action.payload;
       const entry: PersonalNotes | undefined = state[kind][id];
-      if (!entry) {
+      if (!entry || photoUri === undefined) {
         return;
       }
-      applyField(entry, 'note', note);
-      applyField(entry, 'photoUri', photoUri);
+      if (photoUri) {
+        entry.photoUri = photoUri;
+      } else {
+        delete entry.photoUri;
+      }
+    },
+
+    /** Adds a note to the end of the list. Empty notes, a full list and items that are not saved are ignored. */
+    favouriteNoteAdded(state, action: PayloadAction<FavouriteNoteAddedPayload>) {
+      const { kind, id, note } = action.payload;
+      const entry: PersonalNotes | undefined = state[kind][id];
+      const notes = entry?.notes ?? [];
+      if (!entry || !note || notes.length >= MAX_NOTES) {
+        return;
+      }
+      entry.notes = [...notes, note];
+    },
+
+    /** Deletes one note. The list is removed when its last note goes. */
+    favouriteNoteRemoved(state, action: PayloadAction<FavouriteNoteRemovedPayload>) {
+      const { kind, id, index } = action.payload;
+      const entry: PersonalNotes | undefined = state[kind][id];
+      if (!entry?.notes || index < 0 || index >= entry.notes.length) {
+        return;
+      }
+      const notes = entry.notes.filter((_note, position) => position !== index);
+      if (notes.length > 0) {
+        entry.notes = notes;
+      } else {
+        delete entry.notes;
+      }
     },
 
     /** Removes every note and photo but keeps all saved leagues, teams and players. */
@@ -123,5 +154,7 @@ export const {
   playerFavouriteAdded,
   playerFavouriteRemoved,
   favouriteDetailsUpdated,
+  favouriteNoteAdded,
+  favouriteNoteRemoved,
   notesCleared,
 } = favouritesSlice.actions;

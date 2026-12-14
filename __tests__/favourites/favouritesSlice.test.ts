@@ -1,9 +1,12 @@
 import {
   favouriteAdded,
   favouriteDetailsUpdated,
+  favouriteNoteAdded,
+  favouriteNoteRemoved,
   favouriteRemoved,
   favouritesReducer,
 } from '../../src/features/favourites/favouritesSlice';
+import { MAX_NOTES } from '../../src/features/favourites/validation';
 import type { FavouritesState } from '../../src/features/favourites/types';
 import type { Team } from '../../src/features/teams/types';
 
@@ -36,41 +39,50 @@ describe('favourites reducer', () => {
     expect(state.teams).toEqual({});
   });
 
-  it('saves a note and photo for a favourite', () => {
+  it('adds notes in order and a photo for a favourite', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
-    const state = favouritesReducer(
-      withTeam,
-      favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Gunners for life', photoUri: PHOTO }),
-    );
+    let state = favouritesReducer(withTeam, favouriteNoteAdded({ kind: 'teams', id: '1', note: 'Gunners for life' }));
+    state = favouritesReducer(state, favouriteNoteAdded({ kind: 'teams', id: '1', note: 'Saw them live' }));
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'teams', id: '1', photoUri: PHOTO }));
 
-    expect(state.teams['1'].note).toBe('Gunners for life');
+    expect(state.teams['1'].notes).toEqual(['Gunners for life', 'Saw them live']);
     expect(state.teams['1'].photoUri).toBe(PHOTO);
   });
 
-  it('clears a note or photo when null is sent', () => {
+  it('deletes one note, and drops the list when the last note goes', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
-    const withDetails = favouritesReducer(
-      withTeam,
-      favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Note', photoUri: PHOTO }),
-    );
-    const cleared = favouritesReducer(withDetails, favouriteDetailsUpdated({ kind: 'teams', id: '1', note: null, photoUri: null }));
+    let state = favouritesReducer(withTeam, favouriteNoteAdded({ kind: 'teams', id: '1', note: 'A' }));
+    state = favouritesReducer(state, favouriteNoteAdded({ kind: 'teams', id: '1', note: 'B' }));
 
-    expect(cleared.teams['1'].note).toBeUndefined();
-    expect(cleared.teams['1'].photoUri).toBeUndefined();
+    state = favouritesReducer(state, favouriteNoteRemoved({ kind: 'teams', id: '1', index: 0 }));
+    expect(state.teams['1'].notes).toEqual(['B']);
+
+    state = favouritesReducer(state, favouriteNoteRemoved({ kind: 'teams', id: '1', index: 0 }));
+    expect(state.teams['1'].notes).toBeUndefined();
   });
 
-  it('leaves a field unchanged when it is not in the payload', () => {
-    const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
-    const withNote = favouritesReducer(withTeam, favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Keep me' }));
-    const withPhoto = favouritesReducer(withNote, favouriteDetailsUpdated({ kind: 'teams', id: '1', photoUri: PHOTO }));
+  it('stops adding notes when the list is full', () => {
+    let state = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
+    for (let n = 0; n < MAX_NOTES + 1; n += 1) {
+      state = favouritesReducer(state, favouriteNoteAdded({ kind: 'teams', id: '1', note: `Note ${n}` }));
+    }
 
-    expect(withPhoto.teams['1'].note).toBe('Keep me');
-    expect(withPhoto.teams['1'].photoUri).toBe(PHOTO);
+    expect(state.teams['1'].notes).toHaveLength(MAX_NOTES);
   });
 
-  it('ignores note updates for teams that are not saved', () => {
+  it('removes the photo when null is sent and keeps the notes', () => {
     const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
-    const state = favouritesReducer(withTeam, favouriteDetailsUpdated({ kind: 'teams', id: '2', note: 'Not saved' }));
+    let state = favouritesReducer(withTeam, favouriteNoteAdded({ kind: 'teams', id: '1', note: 'Keep me' }));
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'teams', id: '1', photoUri: PHOTO }));
+    state = favouritesReducer(state, favouriteDetailsUpdated({ kind: 'teams', id: '1', photoUri: null }));
+
+    expect(state.teams['1'].notes).toEqual(['Keep me']);
+    expect(state.teams['1'].photoUri).toBeUndefined();
+  });
+
+  it('ignores notes for teams that are not saved', () => {
+    const withTeam = favouritesReducer(emptyState, favouriteAdded({ team: arsenal, savedAt: SAVED_AT }));
+    const state = favouritesReducer(withTeam, favouriteNoteAdded({ kind: 'teams', id: '2', note: 'Not saved' }));
 
     expect(state.teams['2']).toBeUndefined();
     expect(Object.keys(state.teams)).toEqual(['1']);

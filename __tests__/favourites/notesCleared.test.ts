@@ -1,6 +1,7 @@
 import {
   favouriteAdded,
   favouriteDetailsUpdated,
+  favouriteNoteAdded,
   favouritesReducer,
   notesCleared,
 } from '../../src/features/favourites/favouritesSlice';
@@ -21,13 +22,14 @@ describe('notesCleared', () => {
     );
     state = favouritesReducer(
       state,
-      favouriteDetailsUpdated({ kind: 'teams', id: '1', note: 'Note', photoUri: 'data:image/png;base64,AAAA' }),
+      favouriteDetailsUpdated({ kind: 'teams', id: '1', photoUri: 'data:image/png;base64,AAAA' }),
     );
+    state = favouritesReducer(state, favouriteNoteAdded({ kind: 'teams', id: '1', note: 'Note' }));
 
     const cleared = favouritesReducer(state, notesCleared());
 
     expect(Object.keys(cleared.teams).sort()).toEqual(['1', '2']);
-    expect(cleared.teams['1'].note).toBeUndefined();
+    expect(cleared.teams['1'].notes).toBeUndefined();
     expect(cleared.teams['1'].photoUri).toBeUndefined();
     expect(cleared.teams['2'].team.name).toBe('Chelsea');
   });

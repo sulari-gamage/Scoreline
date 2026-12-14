@@ -4,6 +4,8 @@ import { saveFavourites } from '../../services/storage/favouritesStorage';
 import {
   favouriteAdded,
   favouriteDetailsUpdated,
+  favouriteNoteAdded,
+  favouriteNoteRemoved,
   favouriteRemoved,
   leagueFavouriteAdded,
   leagueFavouriteRemoved,
@@ -24,6 +26,8 @@ favouritesListener.startListening({
     playerFavouriteAdded,
     playerFavouriteRemoved,
     favouriteDetailsUpdated,
+    favouriteNoteAdded,
+    favouriteNoteRemoved,
     notesCleared,
   ),
   effect: (_action, listenerApi) => {

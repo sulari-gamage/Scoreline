@@ -3,8 +3,8 @@ import type { Team } from '../teams/types';
 
 /** The personal note and photo any favourite can carry (the app's twist). */
 export interface PersonalNotes {
-  /** Personal note, at most MAX_NOTE_LENGTH characters. */
-  note?: string;
+  /** Personal notes, oldest first. Each is at most MAX_NOTE_LENGTH characters, up to MAX_NOTES of them. */
+  notes?: string[];
   /** Personal photo as a size-limited JPEG or PNG data URI. */
   photoUri?: string;
 }

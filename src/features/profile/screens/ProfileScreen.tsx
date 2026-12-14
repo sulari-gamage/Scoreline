@@ -4,7 +4,7 @@ import { Button, Card, Screen } from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
 import { spacing, useThemedStyles, type ThemeColors } from '../../../theme';
 import { useConfirmSignOut } from '../../auth/hooks/useConfirmSignOut';
-import { selectFavouriteCount, selectFavouriteList } from '../../favourites/selectors';
+import { selectFavouriteCount, selectPersonalNotesCount } from '../../favourites/selectors';
 import type { ProfileStackScreenProps } from '../../../navigation/types';
 import { MenuRow } from '../components/MenuRow';
 import { ProfileHeader } from '../components/ProfileHeader';
@@ -18,11 +18,9 @@ import { selectDisplayUser } from '../selectors';
 export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) {
   const styles = useThemedStyles(makeStyles);
   const user = useAppSelector(selectDisplayUser);
-  const favourites = useAppSelector(selectFavouriteList);
+  const personalCount = useAppSelector(selectPersonalNotesCount);
   const favouriteCount = useAppSelector(selectFavouriteCount);
   const confirmSignOut = useConfirmSignOut();
-
-  const personalCount = favourites.filter((entry) => entry.note || entry.photoUri).length;
 
   return (
     <Screen>

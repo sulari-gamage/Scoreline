@@ -159,6 +159,9 @@ export function MainTabNavigator() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        // Leaving a tab clears its inner pages, so going back to it always opens its main page.
+        // Tapping the tab you are already on does the same (built-in behaviour).
+        popToTopOnBlur: true,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {

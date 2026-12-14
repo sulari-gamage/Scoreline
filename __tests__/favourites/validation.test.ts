@@ -56,16 +56,28 @@ describe('favouritesFileSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('accepts a valid stored entry with a note and photo', () => {
+  it('accepts a valid stored entry with notes and a photo', () => {
     const result = favouritesFileSchema.safeParse({
       '1': {
         team: { id: '1', name: 'Arsenal', league: 'EPL' },
         savedAt: '2026-12-12T10:00:00.000Z',
-        note: 'Gunners for life',
+        notes: ['Gunners for life', 'Saw them live'],
         photoUri: 'data:image/png;base64,iVBORw0KGgo=',
       },
     });
 
     expect(result.success).toBe(true);
+  });
+
+  it('moves a note saved by an earlier version into the notes list', () => {
+    const result = favouritesFileSchema.safeParse({
+      '1': {
+        team: { id: '1', name: 'Arsenal', league: 'EPL' },
+        savedAt: '2026-12-12T10:00:00.000Z',
+        note: 'Gunners for life',
+      },
+    });
+
+    expect(result.success && result.data['1'].notes).toEqual(['Gunners for life']);
   });
 });

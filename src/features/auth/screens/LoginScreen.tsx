@@ -70,7 +70,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
                 onChangeText={onChange}
                 onBlur={onBlur}
                 error={errors.password?.message}
-                secureTextEntry
+                showPasswordToggle
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="password"

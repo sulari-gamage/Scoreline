@@ -50,3 +50,15 @@ export const selectFavouriteNotes =
 /** The saved entry for a team, or undefined when the team is not a favourite. */
 export const selectFavouriteEntry = (teamId: string) => (state: RootState) =>
   state.favourites.teams[teamId];
+
+const hasPersonalNotes = (entry: PersonalNotes) => Boolean(entry.notes?.length || entry.photoUri);
+
+/** Number of saved leagues, teams and players that have a note or a photo. */
+export const selectPersonalNotesCount = createSelector(
+  [selectFavouriteLeagues, selectFavouriteTeams, selectFavouritePlayers],
+  (leagues, teams, players) =>
+    [leagues, teams, players].reduce(
+      (count, entries) => count + Object.values(entries).filter(hasPersonalNotes).length,
+      0,
+    ),
+);

@@ -3,6 +3,9 @@ import { z } from 'zod';
 /** Longest personal note a user can save for a team. */
 export const MAX_NOTE_LENGTH = 280;
 
+/** Most notes a user can keep on one league, team or player. */
+export const MAX_NOTES = 20;
+
 /**
  * Photos are stored as base64 data URIs in MMKV, so the size is capped to keep
  * storage small and reads fast. About 1 MB of base64 is roughly 750 KB of image.
