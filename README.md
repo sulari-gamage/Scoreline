@@ -1,13 +1,23 @@
 # Scoreline
 
-Scoreline is a React Native app for discovering sports , leagues, teams and players. Users sign in, pick a sport, browse its leagues, open a league, team or player, and save favourites. Every saved league, team or player can have a personal note and a photo.
+Scoreline is a React Native app for discovering sports , leagues, teams and players. Users sign in, pick a sport, browse its leagues, open a league, team or player, and save favourites. Every saved league, team or player can have personal notes and a photo.
 
 My last two digits are 9 and 4 .
 So i have to create Sports domain, personal notes and photos twist.
 
+## Download the APK
+
+**[Download Scoreline.apk (latest release)](https://github.com/sulari-gamage/Scoreline/releases/latest)**
+
+1. Open the link above on an Android phone and download `Scoreline.apk` from the release's Assets.
+2. Open the file and tap **Install**. If Android asks, allow **Install unknown apps** for your browser or file app. If Play Protect warns that the app is unknown, tap **Install anyway**.
+3. Sign in with a demo account, for example `emilys` / `emilyspass` (see [Demo account](#demo-account)).
+
+The app needs an internet connection for sports data and sign-in. It runs on Android only.
+
 ## Features
 
-- **Sign in** with validated fields. The session token is stored in the device Keychain, never in app storage. The session is restored on restart.
+- **Sign in** with validated fields and an eye button to show or hide the password. The session token is stored in the device Keychain, never in app storage. The session is restored on restart.
 - **Home**
   - A sport picker for football, basketball, cricket, rugby, volleyball and badminton. Swipe the row or use the arrow buttons.
   - The league list is sorted with the newest season first.
@@ -21,9 +31,12 @@ So i have to create Sports domain, personal notes and photos twist.
 - **Team details:** stadium, country, a collapsible description and the squad.
 - **Player details:** position, nationality, date of birth, height and a collapsible biography.
 - **Favourites:** leagues, teams and players are saved on the device, survive restarts, and are shown in three groups.
+- **Tabs:** Home, Favourites and Profile always open on their main page. Switching tabs clears the pages opened inside the tab you leave.
 - **Personal notes and photos (twist):**
-  - Any saved league, team or player can have a note of up to 280 characters and a photo from the camera or photo library.
-  - The note and photo are shown on the details screen. Both can be edited or removed, and both survive restarts.
+  - Any saved league, team or player can have up to 20 notes of up to 280 characters each, and a photo from the camera or photo library.
+  - The notes card has two boxes: **Saved notes** lists earlier notes, each with a delete button (it asks first), and **Write a new note** is always ready for the next one.
+  - Notes and the photo survive restarts. The photo can be changed or removed. Notes saved by an earlier version, which kept a single note, are moved into the list when loaded.
+  - Profile and Settings count every saved league, team and player that has a note or a photo.
   - If camera permission is denied, the app shows a message. If it is blocked, the app offers to open Settings.
 - **Profile and settings:**
   - Edit your display name and email (kept on this device).
@@ -145,7 +158,7 @@ npm run android      # terminal 2: build and run on an emulator or device
 Other commands:
 
 ```sh
-npm test             # Jest unit tests (119 tests)
+npm test             # Jest unit tests (123 tests)
 npm run lint         # ESLint
 npx tsc --noEmit     # TypeScript type check
 ```

@@ -19,3 +19,15 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// react-native-image-picker 8.3 fixes its compileSdk at 35, but its fbjni dependency
+// needs 36 or newer, which fails the release build's AAR metadata check.
+// Build every Android library with the app's compileSdk instead.
+subprojects { subproject ->
+    subproject.plugins.withId("com.android.library") {
+        // finalizeDsl runs after the library sets its own value, before Gradle locks it.
+        subproject.androidComponents.finalizeDsl { android ->
+            android.compileSdk = rootProject.ext.compileSdkVersion
+        }
+    }
+}

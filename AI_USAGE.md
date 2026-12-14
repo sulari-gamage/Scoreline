@@ -27,7 +27,7 @@ These cases come from this project's history.
 5. **Lint and test failures.**
    - The generated code passed the type check but failed ESLint: an unused variable, several `void` promise handlers, and components defined inside render functions. The code was changed to fix these, rather than turning the rules off.
    - The template `App.test.tsx` failed because the navigation packages were not transformed for Jest. The Jest config was updated so Redux Toolkit's ES-module dependency (`immer`) is transformed.
-   - Tests at that point covered the URL helper, the team parser, the favourites reducer, and the note and photo validation (26 tests). There are now 112.
+   - Tests at that point covered the URL helper, the team parser, the favourites reducer, and the note and photo validation (26 tests). There are now 123.
 
 6. **Swiping the sport row selected a sport.** The first scrolling sport picker treated a slow finger drag as a tap: lifting the finger selected the sport where the drag started. The author found this on the emulator. The fix records where the finger first touched, and ignores the tap if the finger moved more than 10 points or the row was dragged.
 
@@ -39,7 +39,12 @@ These cases come from this project's history.
 
 10. **League table assumptions.** The AI first assumed the table endpoint returns a full table for every league. Testing showed that the free key returns only the top 5 rows, and only for some leagues (for example the Premier League). The screen now shows an empty state for leagues without a table, and the README documents the limit.
 
-11. **Working process.**
+11. **Notes bugs found by the author.**
+    - "Save note" needed two taps. The pages with the notes card scroll, and while the keyboard was open the first tap only closed it. The fix was `keyboardShouldPersistTaps="handled"` on those pages.
+    - The Profile and Settings count of favourites "with notes or photos" only looked at teams, so notes on leagues and players were missed. The fix was one selector that counts all three kinds, with tests.
+    - The author then asked for several notes per favourite, shown in two boxes: saved notes and a new note. The single `note` field became a `notes` list. The storage schema moves an old single note into the list, so notes saved before the change are kept, and a test checks this.
+
+12. **Working process.**
     - The AI sometimes wrote several steps of code in one go, which made review harder. The author asked for step-by-step check-ins, so the work was split into smaller steps, each with a status update.
     - The author also asked the AI to make only the changes requested and never to commit or push.
 
@@ -62,5 +67,8 @@ These cases come from this project's history.
 - **Expired session:** after the DummyJSON token expired (60 minutes), a restart correctly returned to the sign-in screen.
 
 Not yet checked on the emulator:
+- The two-box notes card (saving several notes, deleting a note) and the Profile count after saving a league or player note.
+- The show/hide password button on the sign-in screen.
+- Tabs opening on their main page after switching.
 - Removing a photo.
 - Dark mode being remembered after a restart.
