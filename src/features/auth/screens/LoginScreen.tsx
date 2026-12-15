@@ -47,6 +47,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
                 label="Username"
+                placeholder="Enter your username"
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -66,6 +67,7 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             render={({ field: { onChange, onBlur, value } }) => (
               <TextField
                 label="Password"
+                placeholder="Enter your password"
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}

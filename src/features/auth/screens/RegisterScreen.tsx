@@ -7,7 +7,7 @@ import { getErrorMessage } from '../../../services/api/errors';
 import { spacing, typography, useThemedStyles, type ThemeColors } from '../../../theme';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { useRegisterMutation } from '../authApi';
-import { registerSchema, type RegisterFormValues } from '../schemas';
+import { PASSWORD_MIN_LENGTH, registerSchema, type RegisterFormValues } from '../schemas';
 
 type RegisterField = keyof RegisterFormValues;
 
@@ -74,9 +74,18 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <AppLogo size={80} />
         <Card style={styles.card}>
-          {field('firstName', 'First name', { autoComplete: 'name', textContentType: 'givenName' })}
-          {field('lastName', 'Last name', { autoComplete: 'family-name', textContentType: 'familyName' })}
+          {field('firstName', 'First name', {
+            placeholder: 'e.g. Emily',
+            autoComplete: 'name',
+            textContentType: 'givenName',
+          })}
+          {field('lastName', 'Last name', {
+            placeholder: 'e.g. Johnson',
+            autoComplete: 'family-name',
+            textContentType: 'familyName',
+          })}
           {field('email', 'Email', {
+            placeholder: 'you@example.com',
             keyboardType: 'email-address',
             autoCapitalize: 'none',
             autoCorrect: false,
@@ -84,11 +93,13 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
             textContentType: 'emailAddress',
           })}
           {field('username', 'Username', {
+            placeholder: 'Letters, numbers and underscores',
             autoCapitalize: 'none',
             autoCorrect: false,
             autoComplete: 'username-new',
           })}
           {field('password', 'Password', {
+            placeholder: `At least ${PASSWORD_MIN_LENGTH} characters, with a number`,
             secureTextEntry: true,
             autoCapitalize: 'none',
             autoCorrect: false,
@@ -96,6 +107,7 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
             textContentType: 'newPassword',
           })}
           {field('confirmPassword', 'Confirm password', {
+            placeholder: 'Re-enter your password',
             secureTextEntry: true,
             autoCapitalize: 'none',
             autoCorrect: false,
